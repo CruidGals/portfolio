@@ -42,9 +42,9 @@ export const workExperience: WorkExperience[] = [
   {
     company: "Amazon Web Services",
     role: "Incoming Software Engineer Intern — S3 Object API",
-    dates: "Fall 2026",
+    dates: "Sept. 2026 - Present",
     location: "Seattle, WA",
-    tags: ["AWS", "Amazon S3", "Object APIs", "Distributed Systems"],
+    tags: ["AWS", "Amazon S3", "APIs", "Backend Development", "Distributed Systems"],
     bullets: [
       "Incoming intern on the Amazon S3 Object API team, working on the interfaces behind scalable object storage.",
     ],
@@ -107,28 +107,6 @@ export const workExperience: WorkExperience[] = [
     bullets: [
       "Built a natural language processing RAG chatbot using Sentence Transformers and the TinyLlama LLM for domain-specific information retrieval over financial textbooks.",
       "Trained a CNN on more than 100,000 preprocessed chest X-ray images, detecting pneumonia with 92% accuracy.",
-    ],
-  },
-  {
-    company: "Springhaven Country Club",
-    role: "Trainer / Busser",
-    dates: "Jun. 2024 — Aug. 2024",
-    location: "Wallingford, PA",
-    tags: ["Training", "Teamwork", "Operations"],
-    bullets: [
-      "Led individual training sessions for prospective team members after one month on the job.",
-      "Coordinated with servers, runners, and bussers to keep restaurant operations running smoothly.",
-    ],
-  },
-  {
-    company: "Temple University",
-    role: "Research Assistant",
-    dates: "Jun. 2023 — Aug. 2023",
-    location: "Philadelphia, PA",
-    tags: ["PyTorch", "Graph Neural Networks", "Google Colab"],
-    bullets: [
-      "Developed graph neural network models under Dr. Hongchang Gao, improving node connection accuracy by 10%.",
-      "Used PyTorch to build, train, and test models on real-world graph datasets in Google Colab.",
     ],
   },
 ];
