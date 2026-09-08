@@ -7,15 +7,7 @@ export function EmptyLogs() {
         <span className="text-[var(--accent)]">{profile.prompt}</span>
         <span className="text-[var(--text-mute)]">:~/blog$</span> ls logs/
       </p>
-      <p className="text-[var(--danger)]">no logs found</p>
-      <p className="mt-4">
-        <span className="text-[var(--accent)]">{profile.prompt}</span>
-        <span className="text-[var(--text-mute)]">:~/blog$</span> status
-      </p>
-      <p className="text-[var(--text-dim)]">
-        awaiting write() — drop posts into{" "}
-        <code className="text-[var(--accent)]">lib/blog.ts</code>
-      </p>
+      <p className="text-[var(--danger)]">no logs found. check again later...</p>
     </div>
   );
 }
