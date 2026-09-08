@@ -1,0 +1,19 @@
+.fill {
+  transform-origin: left center;
+  animation: skill-fill 0.85s ease-out both;
+}
+
+@keyframes skill-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    animation: none;
+  }
+}

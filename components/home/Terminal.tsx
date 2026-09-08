@@ -1,0 +1,369 @@
+"use client";
+
+import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Typewriter } from "@/components/ui/Typewriter";
+import {
+  BOOT_LINES,
+  COMMAND_NAMES,
+  runCommand,
+} from "@/components/home/commands";
+import { profile } from "@/lib/profile";
+
+type LogItem = {
+  id: string;
+  node: ReactNode;
+};
+
+const linkClass =
+  "text-[var(--accent)] underline decoration-[var(--accent-dim)] underline-offset-4 hover:decoration-[var(--accent)]";
+
+function PromptEcho({ command }: { command: string }) {
+  return (
+    <p className="flex flex-wrap gap-x-2">
+      <span className="shrink-0 text-[var(--accent)] glow-text">
+        {profile.prompt}:~$
+      </span>
+      <span>{command}</span>
+    </p>
+  );
+}
+
+function prefersReducedMotion() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function Terminal() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef("");
+  const skipRef = useRef(false);
+  const idPrefix = useId();
+  const seq = useRef(0);
+
+  const [bootLines, setBootLines] = useState<string[]>([]);
+  const [showIntro, setShowIntro] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const [log, setLog] = useState<LogItem[]>([]);
+  const [input, setInput] = useState("");
+  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
+  const [histIdx, setHistIdx] = useState<number | null>(null);
+
+  const nextId = useCallback(() => {
+    seq.current += 1;
+    return `${idPrefix}-${seq.current}`;
+  }, [idPrefix]);
+
+  const skipBoot = useCallback(() => {
+    skipRef.current = true;
+    setBootLines([...BOOT_LINES]);
+    setShowIntro(true);
+    setIntroDone(true);
+    setReady(true);
+    setSkipped(true);
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      skipRef.current = true;
+      const timer = window.setTimeout(() => {
+        setBootLines([...BOOT_LINES]);
+        setShowIntro(true);
+        setIntroDone(true);
+        setReady(true);
+        setSkipped(true);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+
+    let cancelled = false;
+    let timer = 0;
+
+    const run = async () => {
+      for (let i = 0; i < BOOT_LINES.length; i += 1) {
+        await new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, i === 0 ? 180 : 120);
+        });
+        if (cancelled || skipRef.current) return;
+        setBootLines((prev) => [...prev, BOOT_LINES[i]]);
+      }
+      await new Promise<void>((resolve) => {
+        timer = window.setTimeout(resolve, 160);
+      });
+      if (cancelled || skipRef.current) return;
+      setShowIntro(true);
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ready) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Enter") {
+        event.preventDefault();
+        skipBoot();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ready, skipBoot]);
+
+  useEffect(() => {
+    if (!ready) return;
+    inputRef.current?.focus();
+  }, [ready]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [bootLines, showIntro, introDone, log, ready]);
+
+  const submit = (raw: string) => {
+    const value = raw.trimEnd();
+    if (!value.trim()) {
+      setLog((prev) => [...prev, { id: nextId(), node: <PromptEcho command="" /> }]);
+      setInput("");
+      setHistIdx(null);
+      return;
+    }
+
+    const result = runCommand(value);
+    setCmdHistory((prev) => [...prev, value]);
+    setHistIdx(null);
+    draftRef.current = "";
+    setInput("");
+
+    if (result.type === "clear") {
+      setLog([]);
+      return;
+    }
+
+    setLog((prev) => [
+      ...prev,
+      {
+        id: nextId(),
+        node: (
+          <div className="space-y-2">
+            <PromptEcho command={value} />
+            {result.node}
+          </div>
+        ),
+      },
+    ]);
+  };
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!ready) return;
+    submit(input);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "l" && event.ctrlKey) {
+      event.preventDefault();
+      setLog([]);
+      return;
+    }
+
+    if (event.key === "c" && event.ctrlKey) {
+      event.preventDefault();
+      if (input) {
+        setLog((prev) => [
+          ...prev,
+          { id: nextId(), node: <PromptEcho command={`${input}^C`} /> },
+        ]);
+        setInput("");
+        setHistIdx(null);
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (cmdHistory.length === 0) return;
+      if (histIdx === null) {
+        draftRef.current = input;
+        const idx = cmdHistory.length - 1;
+        setHistIdx(idx);
+        setInput(cmdHistory[idx] ?? "");
+        return;
+      }
+      const idx = Math.max(0, histIdx - 1);
+      setHistIdx(idx);
+      setInput(cmdHistory[idx] ?? "");
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (histIdx === null) return;
+      if (histIdx >= cmdHistory.length - 1) {
+        setHistIdx(null);
+        setInput(draftRef.current);
+        return;
+      }
+      const idx = histIdx + 1;
+      setHistIdx(idx);
+      setInput(cmdHistory[idx] ?? "");
+      return;
+    }
+
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const token = input.trim();
+      if (!token || input.includes(" ")) {
+        if (token.toLowerCase() === "cat" || token.toLowerCase().startsWith("cat ")) {
+          setInput("cat about.txt");
+        }
+        return;
+      }
+      const matches = COMMAND_NAMES.filter((name) =>
+        name.startsWith(token.toLowerCase()),
+      );
+      if (matches.length === 1) {
+        setInput(matches[0] === "cat" ? "cat " : matches[0]);
+      } else if (matches.length > 1) {
+        setLog((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            node: (
+              <p className="text-[var(--text-mute)]">{matches.join("    ")}</p>
+            ),
+          },
+        ]);
+      }
+    }
+  };
+
+  return (
+    <div
+      className="grid-fade rounded-lg border border-[var(--line)] bg-[rgba(4,12,8,0.72)] p-3 sm:p-5"
+      onClick={() => inputRef.current?.focus()}
+    >
+      <div
+        className="max-h-[min(70vh,640px)] min-h-[320px] overflow-y-auto text-xs leading-6 sm:min-h-[380px] sm:text-sm sm:leading-7"
+        aria-live="polite"
+      >
+        {bootLines.map((line) => (
+          <p key={line} className="flex gap-3">
+            <span className="text-[var(--accent)]">[  OK  ]</span>
+            <span className="text-[var(--text-dim)]">{line}</span>
+          </p>
+        ))}
+
+        {showIntro ? (
+          <div className="mt-4 space-y-3">
+            <p className="text-[var(--text-mute)]">
+              last login: tty1 on {profile.handle}
+            </p>
+            <p className="text-[var(--accent)] glow-text">{profile.name}</p>
+            <p className="text-[var(--text-dim)]">
+              {profile.title} · {profile.headline}
+            </p>
+            <p className="max-w-3xl text-[var(--text)]">
+              {skipped ? (
+                profile.summary
+              ) : (
+                <Typewriter
+                  text={profile.summary}
+                  cursor
+                  onDone={() => {
+                    setIntroDone(true);
+                    setReady(true);
+                  }}
+                />
+              )}
+            </p>
+            {introDone ? (
+              <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
+                <Link href="/about" className={linkClass}>
+                  ./about
+                </Link>
+                <Link href="/experience" className={linkClass}>
+                  ./experience
+                </Link>
+                <Link href="/projects" className={linkClass}>
+                  ./projects
+                </Link>
+              </div>
+            ) : null}
+            {ready ? (
+              <p className="text-[var(--text-mute)]">
+                type `help` to list commands
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+                onClick={skipBoot}
+              >
+                esc skips boot
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="mt-3 text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+            onClick={skipBoot}
+          >
+            skipping init… press esc
+          </button>
+        )}
+
+        <div className="mt-4 space-y-3">
+          {log.map((item) => (
+            <div key={item.id}>{item.node}</div>
+          ))}
+        </div>
+
+        <form onSubmit={onSubmit} className="mt-3 flex items-center gap-2">
+          <label htmlFor="terminal-input" className="sr-only">
+            terminal command
+          </label>
+          <span className="shrink-0 text-[var(--accent)] glow-text">
+            {profile.prompt}:~$
+          </span>
+          <input
+            id="terminal-input"
+            ref={inputRef}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={onKeyDown}
+            disabled={!ready}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            className="min-w-0 flex-1 bg-transparent text-base text-[var(--text)] caret-[var(--accent)] outline-none disabled:cursor-default sm:text-sm"
+            aria-label="terminal command"
+          />
+          {ready ? (
+            <span className="blink pointer-events-none hidden text-[var(--accent)] sm:inline">
+              _
+            </span>
+          ) : null}
+        </form>
+        <div ref={bottomRef} />
+      </div>
+    </div>
+  );
+}
