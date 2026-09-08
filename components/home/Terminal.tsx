@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -44,6 +45,7 @@ function prefersReducedMotion() {
 }
 
 export function Terminal() {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef("");
@@ -155,6 +157,11 @@ export function Terminal() {
 
     if (result.type === "clear") {
       setLog([]);
+      return;
+    }
+
+    if (result.type === "navigate") {
+      router.push(result.href);
       return;
     }
 

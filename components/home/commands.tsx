@@ -7,12 +7,18 @@ import {
   skills,
   workExperience,
 } from "@/lib/profile";
+import {
+  parseCommandLine,
+  resolveDirectory,
+  terminalEntries,
+} from "@/lib/terminal";
 
 export const COMMAND_NAMES = [
   "help",
   "whoami",
   "ls",
   "cat",
+  "cd",
   "experience",
   "projects",
   "skills",
@@ -24,6 +30,7 @@ export const COMMAND_NAMES = [
 
 export type CommandResult =
   | { type: "clear" }
+  | { type: "navigate"; href: string }
   | { type: "output"; node: ReactNode };
 
 const linkClass =
@@ -48,6 +55,7 @@ function helpOutput() {
     ["whoami", "identity dump"],
     ["ls", "list home directory"],
     ["cat about.txt", "read the short bio"],
+    ["cd <directory>", "enter one of the pages in current dir"],
     ["experience", "work history"],
     ["projects", "selected builds"],
     ["skills", "languages & stack"],
@@ -93,25 +101,19 @@ function whoamiOutput() {
 }
 
 function lsOutput() {
-  const files: Array<[string, string]> = [
-    ["-rw-r--r--", "about.txt"],
-    ["drwxr-xr-x", "experience/"],
-    ["drwxr-xr-x", "projects/"],
-    ["-rwxr-xr-x", "skills.sh"],
-    ["drwxr-xr-x", "blog/"],
-    ["-rw-r--r--", "contact.vcf"],
-  ];
-
   return (
     <Block>
       <p>
-        <Dim>total {files.length}</Dim>
+        <Dim>total {terminalEntries.length}</Dim>
       </p>
-      {files.map(([mode, name]) => (
-        <p key={name} className="flex flex-wrap gap-x-3">
-          <Dim>{mode}</Dim>
+      {terminalEntries.map((entry) => (
+        <p key={entry.name} className="flex flex-wrap gap-x-3">
+          <Dim>{entry.mode}</Dim>
           <Dim>{profile.handle}</Dim>
-          <span className="text-[var(--accent)]">{name}</span>
+          <span className="text-[var(--accent)]">
+            {entry.name}
+            {entry.kind === "directory" ? "/" : ""}
+          </span>
         </p>
       ))}
     </Block>
@@ -171,6 +173,39 @@ function catOutput(args: string[]) {
       cat: {args[0]}: <Dim>no such file or directory</Dim>
     </p>
   );
+}
+
+function cdOutput(args: string[]): CommandResult {
+  const resolution = resolveDirectory(args);
+
+  if (resolution.ok) {
+    return { type: "navigate", href: resolution.href };
+  }
+
+  if (resolution.reason === "too-many-arguments") {
+    return {
+      type: "output",
+      node: (
+        <p>
+          cd: <Dim>too many arguments</Dim>
+        </p>
+      ),
+    };
+  }
+
+  return {
+    type: "output",
+    node: (
+      <p>
+        cd: {resolution.target}:{" "}
+        <Dim>
+          {resolution.reason === "not-a-directory"
+            ? "not a directory"
+            : "no such file or directory"}
+        </Dim>
+      </p>
+    ),
+  };
 }
 
 function experienceOutput() {
@@ -362,10 +397,20 @@ function sudoOutput(args: string[]) {
 }
 
 export function runCommand(raw: string): CommandResult {
-  const trimmed = raw.trim();
-  const parts = trimmed.split(/\s+/);
-  const cmd = (parts[0] ?? "").toLowerCase();
-  const args = parts.slice(1);
+  const parsed = parseCommandLine(raw);
+
+  if (!parsed.ok) {
+    return {
+      type: "output",
+      node: (
+        <p>
+          kcsh: <Dim>{parsed.error}</Dim>
+        </p>
+      ),
+    };
+  }
+
+  const { command: cmd, args } = parsed;
 
   if (!cmd) {
     return { type: "output", node: null };
@@ -389,6 +434,10 @@ export function runCommand(raw: string): CommandResult {
 
   if (cmd === "cat") {
     return { type: "output", node: catOutput(args) };
+  }
+
+  if (cmd === "cd") {
+    return cdOutput(args);
   }
 
   if (cmd === "experience") {
