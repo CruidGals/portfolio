@@ -45,7 +45,7 @@ function prefersReducedMotion() {
 
 export function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef("");
   const skipRef = useRef(false);
   const idPrefix = useId();
@@ -132,7 +132,10 @@ export function Terminal() {
   }, [ready]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    const viewport = viewportRef.current;
+    if (viewport) {
+      viewport.scrollTop = viewport.scrollHeight;
+    }
   }, [bootLines, showIntro, introDone, log, ready]);
 
   const submit = (raw: string) => {
@@ -258,84 +261,90 @@ export function Terminal() {
       className="grid-fade rounded-lg border border-[var(--line)] bg-[rgba(4,12,8,0.72)] p-3 sm:p-5"
       onClick={() => inputRef.current?.focus()}
     >
-      <div
-        className="max-h-[min(70vh,640px)] min-h-[320px] overflow-y-auto text-xs leading-6 sm:min-h-[380px] sm:text-sm sm:leading-7"
-        aria-live="polite"
-      >
-        {bootLines.map((line) => (
-          <p key={line} className="flex gap-3">
-            <span className="text-[var(--accent)]">[  OK  ]</span>
-            <span className="text-[var(--text-dim)]">{line}</span>
-          </p>
-        ))}
-
-        {showIntro ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-[var(--text-mute)]">
-              last login: tty1 on {profile.handle}
+      <div className="flex h-[min(70vh,640px)] min-h-[320px] flex-col text-xs leading-6 sm:min-h-[380px] sm:text-sm sm:leading-7">
+        <div
+          ref={viewportRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
+          aria-live="polite"
+        >
+          {bootLines.map((line) => (
+            <p key={line} className="flex gap-3">
+              <span className="text-[var(--accent)]">[  OK  ]</span>
+              <span className="text-[var(--text-dim)]">{line}</span>
             </p>
-            <p className="text-[var(--accent)] glow-text">{profile.name}</p>
-            <p className="text-[var(--text-dim)]">
-              {profile.title} · {profile.headline}
-            </p>
-            <p className="max-w-3xl text-[var(--text)]">
-              {skipped ? (
-                profile.summary
-              ) : (
-                <Typewriter
-                  text={profile.summary}
-                  cursor
-                  onDone={() => {
-                    setIntroDone(true);
-                    setReady(true);
-                  }}
-                />
-              )}
-            </p>
-            {introDone ? (
-              <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
-                <Link href="/about" className={linkClass}>
-                  ./about
-                </Link>
-                <Link href="/experience" className={linkClass}>
-                  ./experience
-                </Link>
-                <Link href="/projects" className={linkClass}>
-                  ./projects
-                </Link>
-              </div>
-            ) : null}
-            {ready ? (
-              <p className="text-[var(--text-mute)]">
-                type `help` to list commands
-              </p>
-            ) : (
-              <button
-                type="button"
-                className="text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
-                onClick={skipBoot}
-              >
-                esc skips boot
-              </button>
-            )}
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="mt-3 text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
-            onClick={skipBoot}
-          >
-            skipping init… press esc
-          </button>
-        )}
-
-        <div className="mt-4 space-y-3">
-          {log.map((item) => (
-            <div key={item.id}>{item.node}</div>
           ))}
+
+          {showIntro ? (
+            <div className="mt-4 space-y-3">
+              <p className="text-[var(--text-mute)]">
+                last login: tty1 on {profile.handle}
+              </p>
+              <p className="text-[var(--accent)] glow-text">{profile.name}</p>
+              <p className="text-[var(--text-dim)]">
+                {profile.title} · {profile.headline}
+              </p>
+              <p className="max-w-3xl text-[var(--text)]">
+                {skipped ? (
+                  profile.summary
+                ) : (
+                  <Typewriter
+                    text={profile.summary}
+                    cursor
+                    onDone={() => {
+                      setIntroDone(true);
+                      setReady(true);
+                    }}
+                  />
+                )}
+              </p>
+              {introDone ? (
+                <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
+                  <Link href="/about" className={linkClass}>
+                    ./about
+                  </Link>
+                  <Link href="/experience" className={linkClass}>
+                    ./experience
+                  </Link>
+                  <Link href="/projects" className={linkClass}>
+                    ./projects
+                  </Link>
+                </div>
+              ) : null}
+              {ready ? (
+                <p className="text-[var(--text-mute)]">
+                  type `help` to list commands
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+                  onClick={skipBoot}
+                >
+                  esc skips boot
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="mt-3 text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+              onClick={skipBoot}
+            >
+              skipping init… press esc
+            </button>
+          )}
+
+          <div className="mt-4 space-y-3">
+            {log.map((item) => (
+              <div key={item.id}>{item.node}</div>
+            ))}
+          </div>
         </div>
 
-        <form onSubmit={onSubmit} className="mt-3 flex items-center gap-2">
+        <form
+          onSubmit={onSubmit}
+          className="mt-3 flex shrink-0 items-center gap-2 border-t border-[var(--line)] pt-3"
+        >
           <label htmlFor="terminal-input" className="sr-only">
             terminal command
           </label>
@@ -362,7 +371,6 @@ export function Terminal() {
             </span>
           ) : null}
         </form>
-        <div ref={bottomRef} />
       </div>
     </div>
   );
