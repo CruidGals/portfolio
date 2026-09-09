@@ -96,14 +96,16 @@ a {
 
 .desktop-files {
   position: absolute;
-  inset: 1rem auto auto 1rem;
+  inset: 0;
   z-index: 1;
-  display: grid;
-  width: 7rem;
-  gap: 0.35rem;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .desktop-file {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: flex;
   min-height: 5.5rem;
   width: 7rem;
@@ -117,6 +119,10 @@ a {
   cursor: pointer;
   text-align: center;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+  will-change: transform;
   transition:
     color 140ms ease,
     border-color 140ms ease,
@@ -133,6 +139,19 @@ a {
 
 .desktop-file[data-privileged="true"] {
   color: var(--accent-hot);
+}
+
+.desktop-file[data-dragging="true"] {
+  z-index: 2;
+  cursor: grabbing;
+  border-color: var(--line-bright);
+  background: rgba(36, 51, 41, 0.78);
+  color: var(--accent);
+}
+
+.desktop-file[data-invalid="true"] {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .desktop-windows {
@@ -211,20 +230,6 @@ a {
 }
 
 @media (max-width: 767px) {
-  .desktop-files {
-    inset: max(1rem, env(safe-area-inset-top)) 1rem
-      max(1rem, env(safe-area-inset-bottom));
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-content: start;
-    width: auto;
-    gap: 0.5rem;
-  }
-
-  .desktop-file {
-    min-height: 6rem;
-    width: 100%;
-  }
-
   .desktop-window {
     position: fixed;
     inset: 0;
