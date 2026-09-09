@@ -45,11 +45,6 @@ function Block({ children }: { children: ReactNode }) {
   return <div className="space-y-1 break-words">{children}</div>;
 }
 
-function skillBar(level: number) {
-  const filled = Math.round(level / 5);
-  return `${"█".repeat(filled)}${"░".repeat(20 - filled)}`;
-}
-
 function helpOutput() {
   const rows: Array<[string, string]> = [
     ["help", "list available commands"],
@@ -263,34 +258,14 @@ function skillsOutput() {
   return (
     <Block>
       <p className="text-[var(--accent)]">languages</p>
-      {skills.languages.map((item) => (
-        <p
-          key={item.name}
-          className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-x-2 overflow-x-auto sm:grid-cols-[8.5rem_1fr_auto] sm:gap-x-3"
-        >
-          <span className="truncate">{item.name}</span>
-          <span className="min-w-0 overflow-hidden text-[var(--accent)]">
-            {skillBar(item.level)}
-          </span>
-          <Dim>{item.level}</Dim>
-        </p>
-      ))}
+      <p>{skills.languages.join(" · ")}</p>
       <p className="pt-2 text-[var(--accent)]">technologies</p>
-      {skills.technologies.map((item) => (
-        <p
-          key={item.name}
-          className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-x-2 overflow-x-auto sm:grid-cols-[8.5rem_1fr_auto] sm:gap-x-3"
-        >
-          <span className="truncate">{item.name}</span>
-          <span className="text-[var(--accent)]">{skillBar(item.level)}</span>
-          <Dim>{item.level}</Dim>
-        </p>
-      ))}
+      <p>{skills.technologies.join(" · ")}</p>
       <p className="pt-2">
         <Dim>concepts</Dim> {skills.concepts.join(" · ")}
       </p>
       <p>
-        <Dim>meters →</Dim>{" "}
+        <Dim>stack →</Dim>{" "}
         <Link href="/skills" className={linkClass}>
           /skills
         </Link>

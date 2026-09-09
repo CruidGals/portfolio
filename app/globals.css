@@ -123,19 +123,6 @@ a {
   text-shadow: 0 0 10px rgba(93, 255, 138, 0.35);
 }
 
-.skill-bar {
-  height: 4px;
-  background: #163221;
-  overflow: hidden;
-}
-
-.skill-bar > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-  box-shadow: 0 0 10px rgba(93, 255, 138, 0.55);
-}
-
 .blink {
   animation: blink 1.1s steps(1) infinite;
 }

@@ -20,7 +20,7 @@ export default function HomePage() {
         <h1 className="glow-text mt-2 text-3xl font-semibold tracking-tight text-[var(--accent)] sm:text-5xl">
           {profile.name}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-dim)] sm:text-base">
+        <p className="mt-2 text-sm text-[var(--text-dim)] sm:text-base">
           {profile.title} · {profile.headline}
         </p>
       </header>

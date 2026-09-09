@@ -21,8 +21,7 @@ export default function SkillsPage() {
         stack
       </h1>
       <p className="mb-10 max-w-2xl text-sm leading-6 text-[var(--text-dim)]">
-        languages, runtimes, and the ideas I actually ship with — scored the way a
-        terminal would: honest percentages, no fluff.
+        languages, runtimes, and the ideas I actually ship with.
       </p>
 
       <section className="mb-10">
