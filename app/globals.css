@@ -278,6 +278,33 @@ a {
   color: var(--text-mute);
 }
 
+.window-close {
+  border: 1px solid rgba(255, 92, 122, 0.35);
+  background: rgba(255, 92, 122, 0.08);
+  color: var(--danger);
+  box-shadow: 0 0 8px rgba(255, 92, 122, 0.18);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 100ms ease;
+}
+
+.window-close:hover,
+.window-close:focus-visible {
+  border-color: var(--danger);
+  background: rgba(255, 92, 122, 0.2);
+  color: #fff;
+  box-shadow:
+    0 0 6px rgba(255, 92, 122, 0.75),
+    0 0 16px rgba(255, 92, 122, 0.48);
+}
+
+.window-close:active {
+  transform: scale(0.9);
+}
+
 .nav-link {
   color: var(--text-dim);
   transition: color 160ms ease;

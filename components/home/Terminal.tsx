@@ -210,6 +210,10 @@ export function Terminal() {
     }
 
     if (result.type === "navigate") {
+      setLog((prev) => [
+        ...prev,
+        { id: nextId(), node: <PromptEcho command={value} /> },
+      ]);
       openByHref(result.href);
       return;
     }

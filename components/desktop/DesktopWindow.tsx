@@ -54,6 +54,7 @@ export function DesktopWindow({
     height: number;
   } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [dragPosition, setDragPosition] = useState<WindowPosition | null>(null);
 
   useEffect(() => {
     frameRef.current = position;
@@ -64,9 +65,7 @@ export function DesktopWindow({
     if (animationRef.current !== null) return;
 
     animationRef.current = window.requestAnimationFrame(() => {
-      if (windowRef.current) {
-        windowRef.current.style.transform = `translate3d(${frameRef.current.x}px, ${frameRef.current.y}px, 0)`;
-      }
+      setDragPosition({ ...frameRef.current });
       animationRef.current = null;
     });
   }
@@ -80,6 +79,8 @@ export function DesktopWindow({
     event.preventDefault();
     focusWindow(app.id);
     event.currentTarget.setPointerCapture(event.pointerId);
+    frameRef.current = position;
+    setDragPosition(position);
     dragRef.current = {
       pointerId: event.pointerId,
       startPointer: { x: event.clientX, y: event.clientY },
@@ -113,9 +114,15 @@ export function DesktopWindow({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+    if (animationRef.current !== null) {
+      window.cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    }
+    const finalPosition = frameRef.current;
     dragRef.current = null;
     setDragging(false);
-    moveWindow(app.id, frameRef.current);
+    setDragPosition(null);
+    moveWindow(app.id, finalPosition);
   }
 
   useEffect(() => {
@@ -127,7 +134,7 @@ export function DesktopWindow({
         node.offsetWidth,
         node.offsetHeight,
       );
-      paintFrame(next);
+      frameRef.current = next;
       moveWindow(app.id, next);
     };
 
@@ -142,10 +149,11 @@ export function DesktopWindow({
   }, [app.id, moveWindow]);
 
   const Icon = app.icon === "terminal" ? TerminalSquare : File;
+  const renderedPosition = dragPosition ?? position;
   const style: CSSProperties = {
     width: `min(${app.width}px, calc(100vw - 32px))`,
     height: `min(${app.height}px, calc(100dvh - 32px))`,
-    transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
+    transform: `translate3d(${renderedPosition.x}px, ${renderedPosition.y}px, 0)`,
     zIndex: 10 + stackIndex,
   };
 
@@ -176,7 +184,7 @@ export function DesktopWindow({
         </span>
         <button
           type="button"
-          className="chrome-close -mr-1 rounded-sm p-1 transition-colors hover:text-[var(--danger)] focus-visible:text-[var(--danger)] focus-visible:outline-none"
+          className="chrome-close window-close -mr-1 rounded-sm p-1 focus-visible:outline-none"
           aria-label={`Close ${app.name} window`}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => closeWindow(app.id)}
