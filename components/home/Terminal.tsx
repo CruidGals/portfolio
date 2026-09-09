@@ -421,6 +421,20 @@ export function Terminal() {
                   >
                     ./projects
                   </button>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => openByHref("/skills")}
+                  >
+                    ./skills
+                  </button>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => openByHref("/blog")}
+                  >
+                    ./blog
+                  </button>
                 </div>
               ) : null}
               {ready ? (
