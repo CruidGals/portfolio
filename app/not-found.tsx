@@ -20,7 +20,7 @@ export default function NotFound() {
       <p className="mb-3 text-xs uppercase tracking-widest text-[var(--danger)]">
         exit code: 1
       </p>
-      <h1 className="glow-text mb-3 text-2xl font-semibold text-[var(--accent)]">
+      <h1 className="mb-3 text-2xl font-semibold text-[var(--accent)]">
         404 — no such file
       </h1>
       <p className="mb-8 max-w-xl text-sm leading-6 text-[var(--text-dim)]">

@@ -79,7 +79,7 @@ function helpOutput() {
 function whoamiOutput() {
   return (
     <Block>
-      <p className="text-[var(--accent)] glow-text">{profile.name}</p>
+      <p className="text-[var(--accent)]">{profile.name}</p>
       <p>
         <Dim>role</Dim> {profile.title}
       </p>

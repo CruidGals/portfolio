@@ -34,7 +34,7 @@ const linkClass =
 function PromptEcho({ command }: { command: string }) {
   return (
     <p className="flex flex-wrap gap-x-2">
-      <span className="shrink-0 text-[var(--accent)] glow-text">
+      <span className="shrink-0 text-[var(--accent)]">
         {profile.prompt}:~$
       </span>
       <span>{command}</span>
@@ -376,7 +376,7 @@ export function Terminal() {
               <p className="text-[var(--text-mute)]">
                 last login: tty1 on {profile.handle}
               </p>
-              <p className="text-[var(--accent)] glow-text">{profile.name}</p>
+              <p className="text-[var(--accent)]">{profile.name}</p>
               <p className="text-[var(--text-dim)]">
                 {profile.title} · {profile.headline}
               </p>
@@ -445,7 +445,7 @@ export function Terminal() {
           <label htmlFor="terminal-input" className="sr-only">
             {passwordMode ? "sudo password" : "terminal command"}
           </label>
-          <span className="shrink-0 text-[var(--accent)] glow-text">
+          <span className="shrink-0 text-[var(--accent)]">
             {passwordMode
               ? `[sudo] password for ${profile.prompt}:`
               : `${profile.prompt}:~$`}

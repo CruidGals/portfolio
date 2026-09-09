@@ -17,7 +17,7 @@ export default function HomePage() {
           <span aria-hidden="true">{" // "}</span>
           {profile.location}
         </p>
-        <h1 className="glow-text mt-2 text-3xl font-semibold tracking-tight text-[var(--accent)] sm:text-5xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--accent)] sm:text-5xl">
           {profile.name}
         </h1>
         <p className="mt-2 text-sm text-[var(--text-dim)] sm:text-base">

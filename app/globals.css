@@ -108,19 +108,14 @@ a {
   border-radius: 999px;
 }
 
-.glow-text {
-  text-shadow: 0 0 12px rgba(93, 255, 138, 0.35);
-}
-
 .nav-link {
   color: var(--text-dim);
-  transition: color 160ms ease, text-shadow 160ms ease;
+  transition: color 160ms ease;
 }
 
 .nav-link:hover,
 .nav-link[data-active="true"] {
   color: var(--accent);
-  text-shadow: 0 0 10px rgba(93, 255, 138, 0.35);
 }
 
 .blink {

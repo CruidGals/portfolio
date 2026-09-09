@@ -17,7 +17,7 @@ export default function SkillsPage() {
         <span className="text-[var(--accent)]">$</span> cat stack.json
         <span className="blink">_</span>
       </p>
-      <h1 className="glow-text mb-2 text-2xl font-semibold text-[var(--accent)]">
+      <h1 className="mb-2 text-2xl font-semibold text-[var(--accent)]">
         stack
       </h1>
       <p className="mb-10 max-w-2xl text-sm leading-6 text-[var(--text-dim)]">

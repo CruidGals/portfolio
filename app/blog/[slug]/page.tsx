@@ -62,7 +62,7 @@ export default async function BlogPostPage({
         </span>
       </div>
 
-      <h1 className="glow-text mb-4 text-2xl font-semibold text-[var(--accent)] sm:text-3xl">
+      <h1 className="mb-4 text-2xl font-semibold text-[var(--accent)] sm:text-3xl">
         {post.title}
       </h1>
 

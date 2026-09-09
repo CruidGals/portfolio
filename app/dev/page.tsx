@@ -117,7 +117,7 @@ export default async function DevPage() {
           <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-mute)]">
             tty1 · root
           </p>
-          <h1 className="glow-text mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
             /dev
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--text-dim)]">

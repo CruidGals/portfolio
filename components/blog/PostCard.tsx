@@ -16,7 +16,7 @@ export function PostCard({ post }: PostCardProps) {
           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
           <time dateTime={post.date}>{formatPostDate(post.date)}</time>
         </div>
-        <h2 className="glow-text mb-2 text-lg font-semibold text-[var(--accent)]">
+        <h2 className="mb-2 text-lg font-semibold text-[var(--accent)]">
           {post.title}
         </h2>
         <p className="mb-4 text-sm leading-6 text-[var(--text-dim)]">

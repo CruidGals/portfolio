@@ -24,7 +24,7 @@ export default function AboutPage() {
           <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-mute)]">
             {profile.handle} · {profile.title}
           </p>
-          <h1 className="glow-text mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
             {profile.name}
           </h1>
           <p className="mt-2 text-sm text-[var(--text-dim)]">{profile.headline}</p>
