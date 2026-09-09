@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
+import { DesktopProvider } from "@/components/desktop/DesktopProvider";
+import { DesktopShell } from "@/components/desktop/DesktopShell";
 import { DevSessionProvider } from "@/components/dev/DevSessionProvider";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { SceneCanvas } from "@/components/three/SceneCanvas";
 import "./globals.css";
 
@@ -24,14 +24,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${ibmPlexMono.variable} h-full antialiased`}>
-      <body className="relative flex min-h-full flex-col overflow-x-hidden font-mono">
+      <body className="relative h-dvh overflow-hidden font-mono">
         <SceneCanvas />
         <div className="scanlines" />
         <div className="vignette" />
         <DevSessionProvider>
-          <Navbar />
-          {children}
-          <Footer />
+          <DesktopProvider>
+            <DesktopShell />
+            <div hidden>{children}</div>
+          </DesktopProvider>
         </DevSessionProvider>
       </body>
     </html>

@@ -12,18 +12,23 @@ import {
 
 type DevSessionContextValue = {
   unlocked: boolean;
+  status: "loading" | "locked" | "unlocked";
   unlock: () => void;
   lock: () => void;
 };
 
 const DevSessionContext = createContext<DevSessionContextValue>({
   unlocked: false,
+  status: "loading",
   unlock: () => {},
   lock: () => {},
 });
 
 export function DevSessionProvider({ children }: { children: ReactNode }) {
-  const [unlocked, setUnlocked] = useState(false);
+  const [status, setStatus] = useState<DevSessionContextValue["status"]>(
+    "loading",
+  );
+  const unlocked = status === "unlocked";
 
   useEffect(() => {
     let cancelled = false;
@@ -37,11 +42,13 @@ export function DevSessionProvider({ children }: { children: ReactNode }) {
         return (await response.json()) as { unlocked?: boolean };
       })
       .then((data) => {
-        if (!cancelled && data.unlocked) {
-          setUnlocked(true);
+        if (!cancelled) {
+          setStatus(data.unlocked ? "unlocked" : "locked");
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setStatus("locked");
+      });
 
     return () => {
       cancelled = true;
@@ -49,16 +56,16 @@ export function DevSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const unlock = useCallback(() => {
-    setUnlocked(true);
+    setStatus("unlocked");
   }, []);
 
   const lock = useCallback(() => {
-    setUnlocked(false);
+    setStatus("locked");
   }, []);
 
   const value = useMemo(
-    () => ({ unlocked, unlock, lock }),
-    [unlocked, unlock, lock],
+    () => ({ unlocked, status, unlock, lock }),
+    [unlocked, status, unlock, lock],
   );
 
   return (

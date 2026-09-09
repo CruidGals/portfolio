@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -12,6 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useDesktop } from "@/components/desktop/DesktopProvider";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { useDevSession } from "@/components/dev/DevSessionProvider";
 import {
@@ -48,8 +47,9 @@ function prefersReducedMotion() {
 }
 
 export function Terminal() {
-  const router = useRouter();
+  const { openByHref, order } = useDesktop();
   const { unlock } = useDevSession();
+  const focused = order.at(-1) === "boot";
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef("");
@@ -123,7 +123,7 @@ export function Terminal() {
   }, []);
 
   useEffect(() => {
-    if (ready) return;
+    if (ready || !focused) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape" || event.key === "Enter") {
         event.preventDefault();
@@ -132,12 +132,12 @@ export function Terminal() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, skipBoot]);
+  }, [focused, ready, skipBoot]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !focused) return;
     inputRef.current?.focus();
-  }, [ready, passwordMode]);
+  }, [focused, ready, passwordMode]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -176,7 +176,7 @@ export function Terminal() {
 
     if (granted) {
       unlock();
-      router.push("/dev");
+      openByHref("/dev");
     }
   };
 
@@ -210,7 +210,7 @@ export function Terminal() {
     }
 
     if (result.type === "navigate") {
-      router.push(result.href);
+      openByHref(result.href);
       return;
     }
 
@@ -355,10 +355,10 @@ export function Terminal() {
 
   return (
     <div
-      className="grid-fade rounded-lg border border-[var(--line)] bg-[rgba(4,12,8,0.72)] p-3 sm:p-5"
+      className="grid-fade flex min-h-[320px] flex-1 rounded-lg border border-[var(--line)] bg-[rgba(4,12,8,0.72)] p-3 sm:min-h-[380px] sm:p-5"
       onClick={() => inputRef.current?.focus()}
     >
-      <div className="flex h-[min(70vh,640px)] min-h-[320px] flex-col text-xs leading-6 sm:min-h-[380px] sm:text-sm sm:leading-7">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col text-xs leading-6 sm:text-sm sm:leading-7">
         <div
           ref={viewportRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
@@ -396,15 +396,27 @@ export function Terminal() {
               </p>
               {introDone ? (
                 <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
-                  <Link href="/about" className={linkClass}>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => openByHref("/about")}
+                  >
                     ./about
-                  </Link>
-                  <Link href="/experience" className={linkClass}>
+                  </button>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => openByHref("/experience")}
+                  >
                     ./experience
-                  </Link>
-                  <Link href="/projects" className={linkClass}>
+                  </button>
+                  <button
+                    type="button"
+                    className={linkClass}
+                    onClick={() => openByHref("/projects")}
+                  >
                     ./projects
-                  </Link>
+                  </button>
                 </div>
               ) : null}
               {ready ? (

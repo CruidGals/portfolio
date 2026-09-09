@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Lock } from "lucide-react";
+import { useDesktop } from "@/components/desktop/DesktopProvider";
 import { useDevSession } from "@/components/dev/DevSessionProvider";
 
 export function LockSessionButton() {
-  const router = useRouter();
   const { lock } = useDevSession();
+  const { closeWindow } = useDesktop();
   const [locking, setLocking] = useState(false);
 
   async function lockSession() {
@@ -21,7 +21,7 @@ export function LockSessionButton() {
     }
 
     lock();
-    router.push("/");
+    closeWindow("dev");
   }
 
   return (
