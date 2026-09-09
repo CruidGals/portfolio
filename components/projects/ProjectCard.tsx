@@ -66,8 +66,10 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       </p>
       <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-[var(--text-dim)]">
         {project.bullets.map((bullet) => (
-          <li key={bullet} className="flex gap-2">
-            <span className="shrink-0 text-[var(--accent)]">$</span>
+          <li key={bullet} className="flex items-baseline gap-2">
+            <span className="shrink-0 text-[var(--accent)]" aria-hidden="true">
+              $
+            </span>
             <span>{bullet}</span>
           </li>
         ))}

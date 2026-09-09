@@ -52,8 +52,11 @@ export function ExperienceCard({ job, index }: ExperienceCardProps) {
 
         <ul className="grid gap-2.5 text-sm leading-relaxed text-[var(--text-dim)]">
           {job.bullets.map((bullet) => (
-            <li key={bullet} className="flex gap-2">
-              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+            <li key={bullet} className="flex items-start gap-2">
+              <span
+                className="mt-[calc((1lh-0.25rem)/2)] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]"
+                aria-hidden="true"
+              />
               <span>{bullet}</span>
             </li>
           ))}
