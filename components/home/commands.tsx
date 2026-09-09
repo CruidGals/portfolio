@@ -469,7 +469,7 @@ export function runCommand(raw: string): CommandResult {
 
 export const BOOT_LINES = [
   "initializing kernel ...",
-  "loading poison.exe overlay",
+  "loading three.js overlay",
   "mounting /home/kyle",
   "decrypting identity tokens",
   "tty1 attached — session open",

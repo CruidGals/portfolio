@@ -9,8 +9,7 @@ export function Footer() {
         {profile.handle}
         <span aria-hidden="true">{" // "}</span>
         themed with{" "}
-        <span className="text-[var(--accent)]">poison.exe</span> | three.js
-        overlay
+        <span className="text-[var(--accent)]">three.js</span> overlay
       </p>
       <p className="mt-1">© {year} {profile.name}. all rights reserved.</p>
     </footer>
