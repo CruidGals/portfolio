@@ -31,6 +31,7 @@ export const COMMAND_NAMES = [
 export type CommandResult =
   | { type: "clear" }
   | { type: "navigate"; href: string }
+  | { type: "sudo-prompt" }
   | { type: "output"; node: ReactNode };
 
 const linkClass =
@@ -341,10 +342,10 @@ function contactOutput() {
   return (
     <Block>
       <p>
-        <Dim>email</Dim>{" "}
-        <a href={profile.socials.email} className={linkClass}>
-          {profile.email}
-        </a>
+        <Dim>message</Dim>{" "}
+        <Link href="/about#contact" className={linkClass}>
+          open contact form
+        </Link>
       </p>
       <p>
         <Dim>github</Dim>{" "}
@@ -369,17 +370,13 @@ function contactOutput() {
         </a>
       </p>
       <p>
-        <Dim>phone</Dim> {profile.phone}
-      </p>
-      <p>
         <Dim>loc</Dim> {profile.location}
       </p>
     </Block>
   );
 }
 
-function sudoOutput(args: string[]) {
-  const extra = args.join(" ");
+export function sudoDeniedOutput(extra?: string) {
   return (
     <Block>
       <p>
@@ -391,6 +388,20 @@ function sudoOutput(args: string[]) {
       </p>
       <p>
         <Dim>incident logged to /var/log/auth.log</Dim>
+      </p>
+    </Block>
+  );
+}
+
+export function sudoGrantedOutput() {
+  return (
+    <Block>
+      <p>
+        <Dim>[sudo] password for {profile.prompt}:</Dim> ********
+      </p>
+      <p className="text-[var(--accent)]">root access granted</p>
+      <p>
+        <Dim>session attached — opening /dev</Dim>
       </p>
     </Block>
   );
@@ -461,7 +472,11 @@ export function runCommand(raw: string): CommandResult {
   }
 
   if (cmd === "sudo") {
-    return { type: "output", node: sudoOutput(args) };
+    if (args.length === 0) {
+      return { type: "sudo-prompt" };
+    }
+
+    return { type: "output", node: sudoDeniedOutput(args.join(" ")) };
   }
 
   return {

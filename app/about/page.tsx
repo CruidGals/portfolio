@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Phone } from "lucide-react";
+import { ContactForm } from "@/components/about/ContactForm";
 import { EducationCard } from "@/components/about/EducationCard";
 import { SocialLinks } from "@/components/about/SocialLinks";
 import { PageShell } from "@/components/layout/PageShell";
@@ -38,17 +38,10 @@ export default function AboutPage() {
           <EducationCard />
         </section>
 
-        <section>
+        <section id="contact">
           <SectionHeader>connect</SectionHeader>
           <SocialLinks />
-          <a
-            href={`tel:${profile.phone.replace(/[^\d+]/g, "")}`}
-            aria-label={`Call ${profile.phone}`}
-            className="mt-4 flex w-fit items-center gap-2 text-sm text-[var(--text-mute)] transition-colors hover:text-[var(--accent)]"
-          >
-            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            {profile.phone}
-          </a>
+          <ContactForm />
         </section>
       </div>
     </PageShell>

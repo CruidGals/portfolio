@@ -3,16 +3,13 @@ export const profile = {
   handle: "kyle.chiem",
   prompt: "kc@root",
   title: "Software Engineer",
-  headline: "CS & Math Junior @ Penn State · Scalable Systems & Applied ML",
+  headline: "CS & Math @ Penn State · Scalable Systems & Applied ML",
   location: "University Park, PA",
   summary:
     "CS & Math junior at Penn State focusing on scalable full-stack development, distributed systems, and applied machine learning. I’m passionate about tackling complex architectural challenges, designing cohesive, high-performance systems, and watching NBA basketball.",
-  phone: "(267) 312-5131",
-  email: "kyle.chiem@outlook.com",
   socials: {
     linkedin: "https://linkedin.com/in/kyle-chiem",
     github: "https://github.com/CruidGals",
-    email: "mailto:kyle.chiem@outlook.com",
   },
   education: {
     school: "The Pennsylvania State University — Schreyer Honors College",

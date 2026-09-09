@@ -13,10 +13,13 @@ import {
   type ReactNode,
 } from "react";
 import { Typewriter } from "@/components/ui/Typewriter";
+import { useDevSession } from "@/components/dev/DevSessionProvider";
 import {
   BOOT_LINES,
   COMMAND_NAMES,
   runCommand,
+  sudoDeniedOutput,
+  sudoGrantedOutput,
 } from "@/components/home/commands";
 import { profile } from "@/lib/profile";
 
@@ -46,6 +49,7 @@ function prefersReducedMotion() {
 
 export function Terminal() {
   const router = useRouter();
+  const { unlock } = useDevSession();
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef("");
@@ -62,6 +66,8 @@ export function Terminal() {
   const [input, setInput] = useState("");
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState<number | null>(null);
+  const [passwordMode, setPasswordMode] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
 
   const nextId = useCallback(() => {
     seq.current += 1;
@@ -131,16 +137,59 @@ export function Terminal() {
   useEffect(() => {
     if (!ready) return;
     inputRef.current?.focus();
-  }, [ready]);
+  }, [ready, passwordMode]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
     if (viewport) {
       viewport.scrollTop = viewport.scrollHeight;
     }
-  }, [bootLines, showIntro, introDone, log, ready]);
+  }, [bootLines, showIntro, introDone, log, ready, passwordMode]);
+
+  const submitPassword = async (secret: string) => {
+    setUnlocking(true);
+    setInput("");
+    setHistIdx(null);
+
+    let granted = false;
+
+    try {
+      const response = await fetch("/api/dev/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret }),
+      });
+      granted = response.ok;
+    } catch {
+      granted = false;
+    }
+
+    setLog((prev) => [
+      ...prev,
+      {
+        id: nextId(),
+        node: granted ? sudoGrantedOutput() : sudoDeniedOutput(),
+      },
+    ]);
+    setPasswordMode(false);
+    setUnlocking(false);
+
+    if (granted) {
+      unlock();
+      router.push("/dev");
+    }
+  };
 
   const submit = (raw: string) => {
+    if (unlocking) {
+      return;
+    }
+
+    if (passwordMode) {
+      void submitPassword(raw);
+      return;
+    }
+
     const value = raw.trimEnd();
     if (!value.trim()) {
       setLog((prev) => [...prev, { id: nextId(), node: <PromptEcho command="" /> }]);
@@ -165,6 +214,15 @@ export function Terminal() {
       return;
     }
 
+    if (result.type === "sudo-prompt") {
+      setLog((prev) => [
+        ...prev,
+        { id: nextId(), node: <PromptEcho command={value} /> },
+      ]);
+      setPasswordMode(true);
+      return;
+    }
+
     setLog((prev) => [
       ...prev,
       {
@@ -181,11 +239,43 @@ export function Terminal() {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!ready) return;
+    if (!ready || unlocking) return;
     submit(input);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (passwordMode || unlocking) {
+      if (event.key === "c" && event.ctrlKey) {
+        event.preventDefault();
+        setPasswordMode(false);
+        setUnlocking(false);
+        setInput("");
+        setHistIdx(null);
+        setLog((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            node: (
+              <p className="text-[var(--text-mute)]">
+                [sudo] password for {profile.prompt}: ^C
+              </p>
+            ),
+          },
+        ]);
+      }
+
+      if (
+        event.key === "Tab" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown" ||
+        (event.key === "l" && event.ctrlKey)
+      ) {
+        event.preventDefault();
+      }
+
+      return;
+    }
+
     if (event.key === "l" && event.ctrlKey) {
       event.preventDefault();
       setLog([]);
@@ -350,27 +440,30 @@ export function Terminal() {
 
         <form
           onSubmit={onSubmit}
-          className="mt-3 flex shrink-0 items-center gap-2 border-t border-[var(--line)] pt-3"
+          className="mt-3 flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3"
         >
           <label htmlFor="terminal-input" className="sr-only">
-            terminal command
+            {passwordMode ? "sudo password" : "terminal command"}
           </label>
           <span className="shrink-0 text-[var(--accent)] glow-text">
-            {profile.prompt}:~$
+            {passwordMode
+              ? `[sudo] password for ${profile.prompt}:`
+              : `${profile.prompt}:~$`}
           </span>
           <input
             id="terminal-input"
             ref={inputRef}
+            type={passwordMode ? "password" : "text"}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={onKeyDown}
-            disabled={!ready}
-            autoComplete="off"
+            disabled={!ready || unlocking}
+            autoComplete={passwordMode ? "new-password" : "off"}
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
             className="min-w-0 flex-1 bg-transparent text-base text-[var(--text)] caret-[var(--accent)] outline-none disabled:cursor-default sm:text-sm"
-            aria-label="terminal command"
+            aria-label={passwordMode ? "sudo password" : "terminal command"}
           />
           {ready ? (
             <span className="blink pointer-events-none hidden text-[var(--accent)] sm:inline">

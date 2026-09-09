@@ -18,6 +18,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Contact message storage
+
+The contact form stores submissions in Supabase through `POST /api/contact`.
+
+1. Create a Supabase project.
+2. Run `supabase/migrations/20260908214000_create_form_response.sql` in the Supabase SQL editor.
+3. Copy `.env.example` to `.env.local`.
+4. Add the project URL and a server-only Supabase secret key.
+5. Restart the development server.
+
+Messages can be reviewed in the Supabase table editor. Never expose `SUPABASE_SECRET_KEY` in browser code or commit it to Git.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

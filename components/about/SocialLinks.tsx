@@ -1,4 +1,3 @@
-import { Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { profile } from "@/lib/profile";
 
@@ -30,16 +29,6 @@ export function SocialLinks() {
         >
           <LinkedInIcon className="h-4 w-4" />
           linkedin
-        </a>
-      </li>
-      <li>
-        <a
-          href={profile.socials.email}
-          aria-label={`Email ${profile.name}`}
-          className={itemClass}
-        >
-          <Mail className="h-4 w-4" aria-hidden="true" />
-          email
         </a>
       </li>
     </ul>

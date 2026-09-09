@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
+import { DevSessionProvider } from "@/components/dev/DevSessionProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { SceneCanvas } from "@/components/three/SceneCanvas";
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SceneCanvas />
         <div className="scanlines" />
         <div className="vignette" />
-        <Navbar />
-        {children}
-        <Footer />
+        <DevSessionProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </DevSessionProvider>
       </body>
     </html>
   );
