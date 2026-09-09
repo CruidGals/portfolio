@@ -24,6 +24,37 @@ type ContactMessage = {
   timestamp: string;
 };
 
+function textValue(value: unknown) {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (typeof value === "number" || typeof value === "bigint") {
+    return String(value);
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  return "";
+}
+
+function mapMessage(row: Record<string, unknown>, index: number): ContactMessage {
+  return {
+    id: textValue(row.id) || String(index),
+    name: textValue(row.name),
+    email: textValue(row.email),
+    message: textValue(row.message),
+    timestamp: textValue(row.timestamp),
+  };
+}
+
+function messageFileName(id: string) {
+  const compact = id.replaceAll("-", "");
+  return `msg_${compact.slice(0, 8) || "unknown"}.log`;
+}
+
 function formatTimestamp(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
@@ -62,7 +93,7 @@ async function getContactMessages() {
   }
 
   return {
-    messages: (data ?? []) as ContactMessage[],
+    messages: ((data ?? []) as Record<string, unknown>[]).map(mapMessage),
     error: null,
   };
 }
@@ -124,7 +155,7 @@ export default async function DevPage() {
                     <span className="dot bg-[#ffbd2e]" />
                     <span className="dot bg-[#27c93f]" />
                     <span className="ml-3 truncate">
-                      msg_{entry.id.slice(0, 8)}.log
+                      {messageFileName(entry.id)}
                     </span>
                   </div>
                   <div className="grid gap-3 p-4 sm:p-5">
