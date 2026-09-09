@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LockSessionButton } from "@/components/dev/LockSessionButton";
 import { PageShell } from "@/components/layout/PageShell";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { TerminalChrome } from "@/components/ui/TerminalChrome";
 import { hasDevSession } from "@/lib/dev-session";
 
 export const dynamic = "force-dynamic";
@@ -150,14 +151,9 @@ export default async function DevPage() {
                   key={entry.id}
                   className="overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)]"
                 >
-                  <div className="terminal-chrome text-[10px] text-[var(--text-dim)] sm:text-xs">
-                    <span className="dot bg-[#ff5f56]" />
-                    <span className="dot bg-[#ffbd2e]" />
-                    <span className="dot bg-[#27c93f]" />
-                    <span className="ml-3 truncate">
-                      {messageFileName(entry.id)}
-                    </span>
-                  </div>
+                  <TerminalChrome className="text-[10px] text-[var(--text-dim)] sm:text-xs">
+                    {messageFileName(entry.id)}
+                  </TerminalChrome>
                   <div className="grid gap-3 p-4 sm:p-5">
                     <header className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">

@@ -97,15 +97,18 @@ a {
 .terminal-chrome {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.55rem 0.85rem;
   border-bottom: 1px solid var(--line);
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
+.chrome-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-mute);
 }
 
 .nav-link {

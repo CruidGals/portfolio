@@ -1,4 +1,5 @@
 import { Calendar, MapPin } from "lucide-react";
+import { TerminalChrome } from "@/components/ui/TerminalChrome";
 import type { WorkExperience } from "@/lib/profile";
 
 type ExperienceCardProps = {
@@ -11,14 +12,9 @@ export function ExperienceCard({ job, index }: ExperienceCardProps) {
 
   return (
     <article className="overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)]">
-      <div className="terminal-chrome text-[10px] text-[var(--text-dim)] sm:text-xs">
-        <span className="dot bg-[#ff5f56]" />
-        <span className="dot bg-[#ffbd2e]" />
-        <span className="dot bg-[#27c93f]" />
-        <span className="ml-3 truncate">
-          job_{windowId}.log — {job.company.toLowerCase()}
-        </span>
-      </div>
+      <TerminalChrome className="text-[10px] text-[var(--text-dim)] sm:text-xs">
+        job_{windowId}.log — {job.company.toLowerCase()}
+      </TerminalChrome>
 
       <div className="grid gap-4 p-4 sm:p-5">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
