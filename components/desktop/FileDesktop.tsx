@@ -267,6 +267,7 @@ export function FileDesktop() {
 
   function startDrag(id: AppId, event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
+    if (window.matchMedia("(max-width: 767px)").matches) return;
 
     const origin = positionsRef.current[id];
     if (!origin) return;
