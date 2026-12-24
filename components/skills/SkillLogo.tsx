@@ -3,25 +3,33 @@ import type { SimpleIcon } from "simple-icons";
 import {
   siC,
   siCplusplus,
+  siDocker,
   siFastapi,
   siFirebase,
   siFlutter,
   siGit,
   siJavascript,
   siKotlin,
+  siMysql,
   siNestjs,
   siNextdotjs,
   siNodedotjs,
+  siNumpy,
   siPostgresql,
   siPython,
   siPytorch,
   siReact,
+  siRust,
   siSqlalchemy,
   siTypescript,
 } from "simple-icons";
 
 const simpleIcons: Record<string, SimpleIcon> = {
   Python: siPython,
+  Rust: siRust,
+  NumPy: siNumpy,
+  Docker: siDocker,
+  MySQL: siMysql,
   TypeScript: siTypescript,
   JavaScript: siJavascript,
   "C++": siCplusplus,
@@ -43,6 +51,7 @@ const simpleIcons: Record<string, SimpleIcon> = {
 const localLogos: Record<string, string> = {
   Java: "/skills/java.svg",
   AWS: "/skills/aws.svg",
+  Smithy: "/skills/smithy.svg",
 };
 
 function logoFill(hex: string) {
