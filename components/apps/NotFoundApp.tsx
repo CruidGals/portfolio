@@ -2,13 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { Home } from "lucide-react";
-import { useDesktop } from "@/components/desktop/DesktopProvider";
+import { useDesktopActions } from "@/components/desktop/DesktopProvider";
 import { desktopApps } from "@/lib/workspace";
 import { profile } from "@/lib/profile";
 
 export function NotFoundApp() {
   const pathname = usePathname();
-  const { openWindow } = useDesktop();
+  const { openWindow } = useDesktopActions();
 
   return (
     <>

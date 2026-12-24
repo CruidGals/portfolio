@@ -55,6 +55,11 @@ a {
   color: inherit;
 }
 
+.scene-canvas {
+  display: block;
+  contain: strict;
+}
+
 .scanlines {
   pointer-events: none;
   position: fixed;
@@ -67,16 +72,7 @@ a {
       transparent 2px,
       var(--scanline) 3px
     );
-  mix-blend-mode: multiply;
-  opacity: 0.35;
-}
-
-.vignette {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+  opacity: 0.22;
 }
 
 .panel {
@@ -124,10 +120,8 @@ a {
   touch-action: none;
   user-select: none;
   pointer-events: auto;
-  will-change: transform;
   transition:
     color 140ms ease,
-    border-color 140ms ease,
     background-color 140ms ease;
 }
 
@@ -149,6 +143,7 @@ a {
   border-color: var(--line-bright);
   background: rgba(36, 51, 41, 0.78);
   color: var(--accent);
+  will-change: transform;
 }
 
 .desktop-file[data-invalid="true"] {
@@ -171,12 +166,10 @@ a {
   flex-direction: column;
   overflow: hidden;
   pointer-events: auto;
-  opacity: 0.9;
+  opacity: 1;
   transition:
     border-color 140ms ease,
-    box-shadow 140ms ease,
-    opacity 140ms ease;
-  will-change: transform;
+    box-shadow 140ms ease;
 }
 
 .desktop-window[data-focused="true"] {
@@ -184,11 +177,11 @@ a {
   box-shadow:
     0 0 0 1px rgba(93, 255, 138, 0.08),
     0 28px 90px rgba(0, 0, 0, 0.58);
-  opacity: 1;
 }
 
 .desktop-window[data-dragging="true"] {
   user-select: none;
+  will-change: transform;
 }
 
 .desktop-titlebar {

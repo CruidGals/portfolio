@@ -9,7 +9,8 @@ import "./globals.css";
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -27,7 +28,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="relative h-dvh overflow-hidden font-mono">
         <SceneCanvas />
         <div className="scanlines" />
-        <div className="vignette" />
         <DevSessionProvider>
           <DesktopProvider>
             <DesktopShell />

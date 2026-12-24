@@ -1,7 +1,7 @@
 "use client";
 
 import { useDevSession } from "@/components/dev/DevSessionProvider";
-import { useDesktop } from "@/components/desktop/DesktopProvider";
+import { useDesktopActions } from "@/components/desktop/DesktopProvider";
 import { DesktopFile } from "@/components/desktop/DesktopFile";
 import {
   clampPoint,
@@ -97,7 +97,7 @@ function readSize(node: HTMLElement | null): Size {
 
 export function FileDesktop() {
   const { unlocked, status } = useDevSession();
-  const { openWindow } = useDesktop();
+  const { openWindow } = useDesktopActions();
   const files = useMemo(
     () =>
       desktopApps.filter(
@@ -116,19 +116,26 @@ export function FileDesktop() {
   const positionsRef = useRef<Record<string, Point>>(initialPositions());
   const dragRef = useRef<DragState | null>(null);
   const frameRef = useRef<Point | null>(null);
-  const animationRef = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
   const hydratedRef = useRef(false);
   const visibleKeyRef = useRef("");
 
   const [positions, setPositions] = useState<Record<string, Point>>(initialPositions);
-  const [draggingId, setDraggingId] = useState<AppId | null>(null);
-  const [dragPosition, setDragPosition] = useState<Point | null>(null);
-  const [invalid, setInvalid] = useState(false);
 
   useEffect(() => {
     positionsRef.current = positions;
   }, [positions]);
+
+  useLayoutEffect(() => {
+    const drag = dragRef.current;
+    const frame = frameRef.current;
+    if (!drag?.moved || !frame) return;
+    const node = nodeRefs.current[drag.id];
+    if (!node) return;
+    node.style.transform = `translate3d(${frame.x}px, ${frame.y}px, 0)`;
+    node.dataset.dragging = "true";
+    node.setAttribute("aria-grabbed", "true");
+  });
 
   const boundsOf = useCallback((): Size => {
     const node = containerRef.current;
@@ -253,16 +260,14 @@ export function FileDesktop() {
 
   function paintFrame(id: AppId, next: Point) {
     frameRef.current = next;
-    if (animationRef.current !== null) return;
-
-    animationRef.current = window.requestAnimationFrame(() => {
-      const position = frameRef.current;
-      if (position) {
-        setDragPosition({ ...position });
-        setInvalid(collidesWith(position, sizeOf(id), obstaclesFor(id)));
-      }
-      animationRef.current = null;
-    });
+    const node = nodeRefs.current[id];
+    if (!node) return;
+    node.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+    node.dataset.dragging = "true";
+    node.setAttribute("aria-grabbed", "true");
+    node.dataset.invalid = collidesWith(next, sizeOf(id), obstaclesFor(id))
+      ? "true"
+      : "false";
   }
 
   function startDrag(id: AppId, event: ReactPointerEvent<HTMLButtonElement>) {
@@ -296,8 +301,6 @@ export function FileDesktop() {
     if (!drag.moved) {
       drag.moved = true;
       suppressClickRef.current = true;
-      setDraggingId(drag.id);
-      setDragPosition(drag.startFrame);
     }
 
     event.preventDefault();
@@ -322,17 +325,15 @@ export function FileDesktop() {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (animationRef.current !== null) {
-      window.cancelAnimationFrame(animationRef.current);
-      animationRef.current = null;
-    }
-
     const didMove = drag.moved;
     const drop = frameRef.current ?? drag.startFrame;
     frameRef.current = null;
-    setDraggingId(null);
-    setDragPosition(null);
-    setInvalid(false);
+    const node = nodeRefs.current[drag.id];
+    if (node) {
+      node.dataset.dragging = "false";
+      node.dataset.invalid = "false";
+      node.setAttribute("aria-grabbed", "false");
+    }
 
     if (!didMove) {
       suppressClickRef.current = true;
@@ -370,10 +371,7 @@ export function FileDesktop() {
       className="desktop-files"
     >
       {files.map((file) => {
-        const position =
-          draggingId === file.id && dragPosition
-            ? dragPosition
-            : positions[file.id];
+        const position = positions[file.id];
         if (!position) return null;
 
         return (
@@ -381,8 +379,6 @@ export function FileDesktop() {
             key={file.id}
             file={file}
             position={position}
-            dragging={draggingId === file.id}
-            invalid={draggingId === file.id && invalid}
             fileRef={(node) => {
               nodeRefs.current[file.id] = node;
             }}

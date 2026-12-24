@@ -2,14 +2,14 @@
 
 import { useDevSession } from "@/components/dev/DevSessionProvider";
 import { AppContent } from "@/components/desktop/AppContent";
-import { useDesktop } from "@/components/desktop/DesktopProvider";
+import { useDesktopState } from "@/components/desktop/DesktopProvider";
 import { DesktopWindow } from "@/components/desktop/DesktopWindow";
 import { FileDesktop } from "@/components/desktop/FileDesktop";
 import { getWorkspaceApp } from "@/lib/workspace";
 
 export function DesktopShell() {
   const { unlocked } = useDevSession();
-  const { order, windows } = useDesktop();
+  const { order, windows } = useDesktopState();
   const focusedId = order.at(-1) ?? null;
 
   return (

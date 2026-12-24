@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type TypewriterProps = {
   text: string;
@@ -17,7 +17,8 @@ export function Typewriter({
   cursor = false,
   onDone,
 }: TypewriterProps) {
-  const [index, setIndex] = useState(0);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
   const onDoneRef = useRef(onDone);
 
   useEffect(() => {
@@ -30,11 +31,18 @@ export function Typewriter({
     let i = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const write = (value: string, showCursor: boolean) => {
+      if (textRef.current) textRef.current.textContent = value;
+      if (cursorRef.current) cursorRef.current.hidden = !showCursor;
+    };
+
     const finish = () => {
       if (cancelled) return;
-      setIndex(text.length);
+      write(text, false);
       onDoneRef.current?.();
     };
+
+    write("", cursor && !reduced && text.length > 0);
 
     if (reduced || text.length === 0) {
       timer = window.setTimeout(finish, 0);
@@ -47,7 +55,7 @@ export function Typewriter({
     const tick = () => {
       i += 1;
       if (cancelled) return;
-      setIndex(i);
+      write(text.slice(0, i), cursor && i < text.length);
       if (i >= text.length) {
         onDoneRef.current?.();
         return;
@@ -60,13 +68,15 @@ export function Typewriter({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [text, speed]);
+  }, [cursor, text, speed]);
 
   return (
     <span className={className}>
-      {text.slice(0, index)}
-      {cursor && index < text.length ? (
-        <span className="blink text-[var(--accent)]">█</span>
+      <span ref={textRef} />
+      {cursor ? (
+        <span ref={cursorRef} className="blink text-[var(--accent)]">
+          █
+        </span>
       ) : null}
     </span>
   );

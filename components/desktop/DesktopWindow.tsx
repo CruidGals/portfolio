@@ -2,14 +2,15 @@
 
 import { File, TerminalSquare, X } from "lucide-react";
 import {
+  memo,
   useEffect,
+  useLayoutEffect,
   useRef,
-  useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { useDesktop, type WindowPosition } from "./DesktopProvider";
+import { useDesktopActions, type WindowPosition } from "./DesktopProvider";
 import type { WorkspaceApp } from "@/lib/workspace";
 
 type DesktopWindowProps = {
@@ -35,17 +36,20 @@ function clampPosition(
   };
 }
 
-export function DesktopWindow({
+function applyTransform(node: HTMLElement, position: WindowPosition) {
+  node.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
+}
+
+export const DesktopWindow = memo(function DesktopWindow({
   app,
   position,
   focused,
   stackIndex,
   children,
 }: DesktopWindowProps) {
-  const { closeWindow, focusWindow, moveWindow } = useDesktop();
+  const { closeWindow, focusWindow, moveWindow } = useDesktopActions();
   const windowRef = useRef<HTMLElement>(null);
   const frameRef = useRef(position);
-  const animationRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startPointer: WindowPosition;
@@ -53,21 +57,23 @@ export function DesktopWindow({
     width: number;
     height: number;
   } | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const [dragPosition, setDragPosition] = useState<WindowPosition | null>(null);
 
   useEffect(() => {
+    if (dragRef.current) return;
     frameRef.current = position;
   }, [position]);
 
+  useLayoutEffect(() => {
+    const node = windowRef.current;
+    if (!node || !dragRef.current) return;
+    applyTransform(node, frameRef.current);
+    node.dataset.dragging = "true";
+  });
+
   function paintFrame(next: WindowPosition) {
     frameRef.current = next;
-    if (animationRef.current !== null) return;
-
-    animationRef.current = window.requestAnimationFrame(() => {
-      setDragPosition({ ...frameRef.current });
-      animationRef.current = null;
-    });
+    const node = windowRef.current;
+    if (node) applyTransform(node, next);
   }
 
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -80,7 +86,6 @@ export function DesktopWindow({
     focusWindow(app.id);
     event.currentTarget.setPointerCapture(event.pointerId);
     frameRef.current = position;
-    setDragPosition(position);
     dragRef.current = {
       pointerId: event.pointerId,
       startPointer: { x: event.clientX, y: event.clientY },
@@ -88,7 +93,7 @@ export function DesktopWindow({
       width: node.offsetWidth,
       height: node.offsetHeight,
     };
-    setDragging(true);
+    node.dataset.dragging = "true";
   }
 
   function continueDrag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -114,14 +119,10 @@ export function DesktopWindow({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (animationRef.current !== null) {
-      window.cancelAnimationFrame(animationRef.current);
-      animationRef.current = null;
-    }
     const finalPosition = frameRef.current;
     dragRef.current = null;
-    setDragging(false);
-    setDragPosition(null);
+    const node = windowRef.current;
+    if (node) node.dataset.dragging = "false";
     moveWindow(app.id, finalPosition);
   }
 
@@ -142,18 +143,14 @@ export function DesktopWindow({
     onResize();
     return () => {
       window.removeEventListener("resize", onResize);
-      if (animationRef.current !== null) {
-        window.cancelAnimationFrame(animationRef.current);
-      }
     };
   }, [app.id, moveWindow]);
 
   const Icon = app.icon === "terminal" ? TerminalSquare : File;
-  const renderedPosition = dragPosition ?? position;
   const style: CSSProperties = {
     width: `min(${app.width}px, calc(100vw - 32px))`,
     height: `min(${app.height}px, calc(100dvh - 32px))`,
-    transform: `translate3d(${renderedPosition.x}px, ${renderedPosition.y}px, 0)`,
+    transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
     zIndex: 10 + stackIndex,
   };
 
@@ -163,7 +160,7 @@ export function DesktopWindow({
       className="desktop-window panel"
       style={style}
       data-focused={focused}
-      data-dragging={dragging}
+      data-dragging="false"
       aria-label={`${app.name} window`}
       onPointerDown={() => {
         if (!focused) focusWindow(app.id);
@@ -195,4 +192,4 @@ export function DesktopWindow({
       <div className="desktop-window-content">{children}</div>
     </section>
   );
-}
+});

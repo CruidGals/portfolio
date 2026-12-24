@@ -49,10 +49,13 @@ type OpenOptions = {
   history?: "push" | "replace" | "none";
 };
 
-type DesktopContextValue = {
+type DesktopStateValue = {
   windows: Record<string, OpenWindowState>;
   order: AppId[];
   hydrated: boolean;
+};
+
+type DesktopActionsValue = {
   openWindow: (id: AppId, options?: OpenOptions) => void;
   openByHref: (href: string, options?: OpenOptions) => void;
   focusWindow: (id: AppId) => void;
@@ -60,7 +63,10 @@ type DesktopContextValue = {
   moveWindow: (id: AppId, position: WindowPosition) => void;
 };
 
-const DesktopContext = createContext<DesktopContextValue | null>(null);
+type DesktopContextValue = DesktopStateValue & DesktopActionsValue;
+
+const DesktopStateContext = createContext<DesktopStateValue | null>(null);
+const DesktopActionsContext = createContext<DesktopActionsValue | null>(null);
 
 function bringToFront(order: AppId[], id: AppId) {
   if (order.at(-1) === id) return order;
@@ -356,40 +362,51 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const value = useMemo<DesktopContextValue>(
+  const stateValue = useMemo<DesktopStateValue>(
     () => ({
       windows: state.windows,
       order: state.order,
       hydrated: state.hydrated,
+    }),
+    [state.hydrated, state.order, state.windows],
+  );
+
+  const actionsValue = useMemo<DesktopActionsValue>(
+    () => ({
       openWindow,
       openByHref,
       focusWindow,
       closeWindow,
       moveWindow,
     }),
-    [
-      closeWindow,
-      focusWindow,
-      moveWindow,
-      openByHref,
-      openWindow,
-      state.hydrated,
-      state.order,
-      state.windows,
-    ],
+    [closeWindow, focusWindow, moveWindow, openByHref, openWindow],
   );
 
   return (
-    <DesktopContext.Provider value={value}>
-      {children}
-    </DesktopContext.Provider>
+    <DesktopActionsContext.Provider value={actionsValue}>
+      <DesktopStateContext.Provider value={stateValue}>
+        {children}
+      </DesktopStateContext.Provider>
+    </DesktopActionsContext.Provider>
   );
 }
 
-export function useDesktop() {
-  const value = useContext(DesktopContext);
+export function useDesktopState() {
+  const value = useContext(DesktopStateContext);
   if (!value) {
-    throw new Error("useDesktop must be used within DesktopProvider");
+    throw new Error("useDesktopState must be used within DesktopProvider");
   }
   return value;
+}
+
+export function useDesktopActions() {
+  const value = useContext(DesktopActionsContext);
+  if (!value) {
+    throw new Error("useDesktopActions must be used within DesktopProvider");
+  }
+  return value;
+}
+
+export function useDesktop(): DesktopContextValue {
+  return { ...useDesktopState(), ...useDesktopActions() };
 }

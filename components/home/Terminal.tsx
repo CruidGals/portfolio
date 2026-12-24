@@ -10,7 +10,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { useDesktop } from "@/components/desktop/DesktopProvider";
+import {
+  useDesktopActions,
+  useDesktopState,
+} from "@/components/desktop/DesktopProvider";
 import { Typewriter } from "@/components/ui/Typewriter";
 import { useDevSession } from "@/components/dev/DevSessionProvider";
 import {
@@ -47,7 +50,8 @@ function prefersReducedMotion() {
 }
 
 export function Terminal() {
-  const { openByHref, order } = useDesktop();
+  const { openByHref } = useDesktopActions();
+  const { order } = useDesktopState();
   const { unlock } = useDevSession();
   const focused = order.at(-1) === "boot";
   const inputRef = useRef<HTMLInputElement>(null);

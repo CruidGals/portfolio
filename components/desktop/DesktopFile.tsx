@@ -1,6 +1,7 @@
 "use client";
 
 import { File, TerminalSquare } from "lucide-react";
+import { memo } from "react";
 import type {
   CSSProperties,
   MouseEvent as ReactMouseEvent,
@@ -12,8 +13,6 @@ import type { Point } from "@/lib/desktop-icons";
 type DesktopFileProps = {
   file: WorkspaceApp;
   position: Point;
-  dragging: boolean;
-  invalid: boolean;
   onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => void;
   onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => void;
@@ -23,11 +22,9 @@ type DesktopFileProps = {
   fileRef: (node: HTMLButtonElement | null) => void;
 };
 
-export function DesktopFile({
+export const DesktopFile = memo(function DesktopFile({
   file,
   position,
-  dragging,
-  invalid,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -49,9 +46,9 @@ export function DesktopFile({
       className="desktop-file"
       style={style}
       data-privileged={privileged}
-      data-dragging={dragging}
-      data-invalid={invalid}
-      aria-grabbed={dragging}
+      data-dragging="false"
+      data-invalid="false"
+      aria-grabbed="false"
       draggable={false}
       onDragStart={(event) => event.preventDefault()}
       onPointerDown={onPointerDown}
@@ -65,4 +62,4 @@ export function DesktopFile({
       <span className="text-xs">{file.name}</span>
     </button>
   );
-}
+});
