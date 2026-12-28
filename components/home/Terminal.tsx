@@ -369,7 +369,7 @@ export function Terminal() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col text-xs leading-6 sm:text-sm sm:leading-7">
         <div
           ref={viewportRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
+          className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]"
           aria-live="polite"
         >
           {bootLines.map((line) => (
