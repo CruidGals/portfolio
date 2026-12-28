@@ -5,6 +5,7 @@ import { Home } from "lucide-react";
 import { useDesktopActions } from "@/components/desktop/DesktopProvider";
 import { desktopApps } from "@/lib/workspace";
 import { profile } from "@/lib/profile";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 export function NotFoundApp() {
   const pathname = usePathname();
@@ -30,10 +31,12 @@ export function NotFoundApp() {
 
       <button
         type="button"
-        className="mb-8 inline-flex items-center gap-2 rounded border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] hover:bg-[var(--green)] hover:text-[var(--black)]"
+        className="mb-8 inline-flex items-center gap-2 rounded border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]"
         onClick={() => openWindow("boot")}
       >
-        <Home className="h-4 w-4" aria-hidden="true" />
+        <Pixelated className="h-4 w-4">
+          <Home />
+        </Pixelated>
         cd ~
       </button>
 

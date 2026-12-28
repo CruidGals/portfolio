@@ -1,8 +1,9 @@
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { profile } from "@/lib/profile";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 const itemClass =
-  "glitch inline-flex items-center gap-2 rounded-md border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] hover:bg-[var(--green)] hover:text-[var(--black)]";
+  "inline-flex items-center gap-2 rounded-md border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]";
 
 export function SocialLinks() {
   return (
@@ -15,7 +16,9 @@ export function SocialLinks() {
           aria-label="GitHub (opens in a new tab)"
           className={itemClass}
         >
-          <GitHubIcon className="h-4 w-4" />
+          <Pixelated className="h-4 w-4">
+            <GitHubIcon />
+          </Pixelated>
           github
         </a>
       </li>
@@ -27,7 +30,9 @@ export function SocialLinks() {
           aria-label="LinkedIn (opens in a new tab)"
           className={itemClass}
         >
-          <LinkedInIcon className="h-4 w-4" />
+          <Pixelated className="h-4 w-4">
+            <LinkedInIcon />
+          </Pixelated>
           linkedin
         </a>
       </li>

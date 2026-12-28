@@ -1,6 +1,5 @@
 "use client";
 
-import { File, TerminalSquare } from "lucide-react";
 import { memo } from "react";
 import type {
   CSSProperties,
@@ -9,6 +8,8 @@ import type {
 } from "react";
 import type { WorkspaceApp } from "@/lib/workspace";
 import type { Point } from "@/lib/desktop-icons";
+import { appIcons } from "./app-icons";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 type DesktopFileProps = {
   file: WorkspaceApp;
@@ -33,8 +34,8 @@ export const DesktopFile = memo(function DesktopFile({
   onClick,
   fileRef,
 }: DesktopFileProps) {
-  const Icon = file.icon === "terminal" ? TerminalSquare : File;
-  const privileged = file.icon === "terminal";
+  const Icon = appIcons[file.icon];
+  const privileged = file.icon === "dev";
   const style: CSSProperties = {
     transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
   };
@@ -58,7 +59,9 @@ export const DesktopFile = memo(function DesktopFile({
       onLostPointerCapture={onLostPointerCapture}
       onClick={onClick}
     >
-      <Icon className="h-9 w-9" strokeWidth={1.4} aria-hidden="true" />
+      <Pixelated className="h-8 w-8">
+        <Icon strokeWidth={1.6} />
+      </Pixelated>
       <span className="text-xs">{file.name}</span>
     </button>
   );

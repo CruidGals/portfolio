@@ -1,6 +1,7 @@
 import { Calendar, MapPin } from "lucide-react";
 import { TerminalChrome } from "@/components/ui/TerminalChrome";
 import type { WorkExperience } from "@/lib/profile";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 type ExperienceCardProps = {
   job: WorkExperience;
@@ -25,13 +26,17 @@ export function ExperienceCard({ job, index }: ExperienceCardProps) {
             <p className="mt-1 text-sm text-[var(--green)]">{job.role}</p>
           </div>
           <p className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--green)] sm:text-sm">
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            <Pixelated className="h-3.5 w-3.5">
+              <Calendar />
+            </Pixelated>
             <span>{job.dates}</span>
           </p>
         </header>
 
         <p className="inline-flex items-center gap-1.5 text-xs text-[var(--green)]">
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pixelated className="h-3.5 w-3.5">
+            <MapPin />
+          </Pixelated>
           <span>{job.location}</span>
         </p>
 

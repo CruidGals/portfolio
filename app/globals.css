@@ -11,8 +11,11 @@
   --color-foreground: var(--green);
   --color-accent: var(--green);
   --color-panel: var(--black);
-  --font-sans: var(--font-ibm-plex-mono);
-  --font-mono: var(--font-ibm-plex-mono);
+  --font-sans: var(--font-terminal);
+  --font-mono: var(--font-terminal);
+  /* Color changes jump in 4 steps over 200ms (20fps) instead of fading. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: steps(4, end);
 }
 
 * {
@@ -30,8 +33,14 @@ body {
 body {
   background: var(--black);
   color: var(--green);
-  font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.01em;
+  font-family: var(--font-terminal), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* VT323 is small for its size, so scale every text size up to match. */
+  font-size-adjust: 0.58;
+  /* It only has one weight; faux bold would smear the pixel shapes. */
+  font-synthesis: none;
+  /* Its narrow characters clump together without extra room. */
+  letter-spacing: 0.08em;
+  word-spacing: 0.1em;
 }
 
 ::selection {
@@ -39,8 +48,19 @@ body {
   color: var(--black);
 }
 
-a {
-  color: inherit;
+.pixel-icon {
+  display: inline-block;
+}
+
+.pixel-icon > *,
+.pixel-source > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pixel-icon[data-ready="true"] > .pixel-source {
+  display: none;
 }
 
 .scene-canvas {
@@ -92,8 +112,8 @@ a {
   user-select: none;
   pointer-events: auto;
   transition:
-    color 140ms ease,
-    background-color 140ms ease;
+    color 200ms steps(4, end),
+    background-color 200ms steps(4, end);
 }
 
 .desktop-file:hover,
@@ -249,7 +269,9 @@ a {
   border: 1px solid currentColor;
   background: transparent;
   color: inherit;
-  transition: transform 100ms ease;
+  transition:
+    color 200ms steps(4, end),
+    background-color 200ms steps(4, end);
 }
 
 .window-close:hover,
@@ -262,10 +284,6 @@ a {
 .desktop-window[data-focused="true"] .window-close:focus-visible {
   background: var(--black);
   color: var(--green);
-}
-
-.window-close:active {
-  transform: scale(0.9);
 }
 
 .desktop-titlebar .window-close,
@@ -281,27 +299,5 @@ a {
 @keyframes blink {
   50% {
     opacity: 0;
-  }
-}
-
-.glitch:hover {
-  animation: glitch 420ms steps(2) 1;
-}
-
-@keyframes glitch {
-  0% {
-    transform: translate(0);
-  }
-  20% {
-    transform: translate(-2px, 1px);
-  }
-  40% {
-    transform: translate(2px, -1px);
-  }
-  60% {
-    transform: translate(-1px, 0);
-  }
-  100% {
-    transform: translate(0);
   }
 }

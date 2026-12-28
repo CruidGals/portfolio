@@ -1,6 +1,7 @@
 import { Calendar, GraduationCap, MapPin } from "lucide-react";
 import { TerminalChrome } from "@/components/ui/TerminalChrome";
 import { profile } from "@/lib/profile";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 export function EducationCard() {
   const { education } = profile;
@@ -18,18 +19,24 @@ export function EducationCard() {
               {education.school}
             </h3>
             <p className="mt-1 inline-flex items-start gap-1.5 text-sm text-[var(--green)]">
-              <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Pixelated className="mt-0.5 h-3.5 w-3.5 shrink-0">
+                <GraduationCap />
+              </Pixelated>
               <span>{education.degree}</span>
             </p>
           </div>
           <p className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--green)] sm:text-sm">
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            <Pixelated className="h-3.5 w-3.5">
+              <Calendar />
+            </Pixelated>
             <span>{education.dates}</span>
           </p>
         </header>
 
         <p className="inline-flex items-center gap-1.5 text-xs text-[var(--green)]">
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pixelated className="h-3.5 w-3.5">
+            <MapPin />
+          </Pixelated>
           <span>{education.location}</span>
         </p>
 

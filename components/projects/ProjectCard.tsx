@@ -1,5 +1,6 @@
 import { FolderGit2 } from "lucide-react";
 import type { Project } from "@/lib/profile";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 type ProjectCardProps = {
   project: Project;
@@ -20,7 +21,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const mode = String(index).padStart(4, "0");
 
   return (
-    <article className="glitch rounded-lg border border-[var(--green)] bg-[var(--black)] p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5">
+    <article className="rounded-lg border border-[var(--green)] bg-[var(--black)] p-4 sm:p-5">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="truncate text-[10px] uppercase tracking-widest text-[var(--green)]">
@@ -54,7 +55,9 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           aria-label={`Open ${project.name} on GitHub`}
           className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--green)] underline-offset-4 hover:underline"
         >
-          <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pixelated className="h-3.5 w-3.5">
+            <FolderGit2 />
+          </Pixelated>
           <span>
             source @ {project.github.replace(/^https?:\/\//, "")}
           </span>

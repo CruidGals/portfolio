@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
+import { VT323 } from "next/font/google";
 import { DesktopProvider } from "@/components/desktop/DesktopProvider";
 import { DesktopShell } from "@/components/desktop/DesktopShell";
 import { DevSessionProvider } from "@/components/dev/DevSessionProvider";
 import { SceneCanvas } from "@/components/three/SceneCanvas";
 import "./globals.css";
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
+const terminalFont = VT323({
+  variable: "--font-terminal",
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: "400",
   display: "swap",
 });
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${ibmPlexMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${terminalFont.variable} h-full`}>
       <body className="relative h-dvh overflow-hidden font-mono">
         <SceneCanvas />
         <DevSessionProvider>

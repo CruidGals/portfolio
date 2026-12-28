@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar } from "lucide-react";
 import { TagList } from "@/components/blog/TagList";
 import { formatPostDate } from "@/components/blog/format-date";
 import { getPostBySlug } from "@/lib/blog";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 export function BlogPostApp({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -14,7 +15,9 @@ export function BlogPostApp({ slug }: { slug: string }) {
         href="/blog"
         className="mb-6 inline-flex items-center gap-2 text-xs text-[var(--green)] underline-offset-4 hover:underline"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <Pixelated className="h-3.5 w-3.5">
+          <ArrowLeft />
+        </Pixelated>
         cd ../logs
       </Link>
 
@@ -25,7 +28,9 @@ export function BlogPostApp({ slug }: { slug: string }) {
           </span>
         ) : null}
         <span className="inline-flex items-center gap-1.5 text-xs text-[var(--green)]">
-          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pixelated className="h-3.5 w-3.5">
+            <Calendar />
+          </Pixelated>
           <time dateTime={post.date}>{formatPostDate(post.date)}</time>
         </span>
       </div>

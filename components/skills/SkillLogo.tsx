@@ -23,6 +23,7 @@ import {
   siSqlalchemy,
   siTypescript,
 } from "simple-icons";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 const simpleIcons: Record<string, SimpleIcon> = {
   Python: siPython,
@@ -55,25 +56,23 @@ const localLogos: Record<string, string> = {
 };
 
 export function SkillLogo({ name }: { name: string }) {
-  const className = "h-8 w-8 shrink-0 object-contain";
+  const className = "h-8 w-8 shrink-0";
   const localSrc = localLogos[name];
 
   if (localSrc) {
     return (
-      <span
-        className={`${className} bg-[var(--green)]`}
-        style={{ mask: `url(${localSrc}) center / contain no-repeat` }}
-        aria-hidden="true"
-      />
+      <Pixelated className={className}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={localSrc} alt="" />
+      </Pixelated>
     );
   }
 
   if (name === "SQL") {
     return (
-      <Database
-        className={`${className} `}
-        aria-hidden="true"
-      />
+      <Pixelated className={className}>
+        <Database />
+      </Pixelated>
     );
   }
 
@@ -87,13 +86,10 @@ export function SkillLogo({ name }: { name: string }) {
   }
 
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d={icon.path} />
-    </svg>
+    <Pixelated className={className}>
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d={icon.path} />
+      </svg>
+    </Pixelated>
   );
 }

@@ -1,6 +1,15 @@
 import { getPostBySlug } from "@/lib/blog";
 
-export type WorkspaceIcon = "file" | "terminal";
+export type WorkspaceIcon =
+  | "boot"
+  | "about"
+  | "experience"
+  | "projects"
+  | "skills"
+  | "blog"
+  | "dev"
+  | "post"
+  | "not-found";
 
 export type StaticAppId =
   | "boot"
@@ -36,7 +45,7 @@ const appDetails: Record<
     href: "/",
     path: "~/kyle.chiem",
     title: "boot",
-    icon: "file",
+    icon: "boot",
     width: 980,
     height: 720,
     desktop: true,
@@ -46,7 +55,7 @@ const appDetails: Record<
     href: "/about",
     path: "~/about",
     title: "whoami",
-    icon: "file",
+    icon: "about",
     width: 840,
     height: 720,
     desktop: true,
@@ -56,7 +65,7 @@ const appDetails: Record<
     href: "/experience",
     path: "~/experience",
     title: "work",
-    icon: "file",
+    icon: "experience",
     width: 920,
     height: 720,
     desktop: true,
@@ -66,7 +75,7 @@ const appDetails: Record<
     href: "/projects",
     path: "~/projects",
     title: "builds",
-    icon: "file",
+    icon: "projects",
     width: 920,
     height: 700,
     desktop: true,
@@ -76,7 +85,7 @@ const appDetails: Record<
     href: "/skills",
     path: "~/skills",
     title: "stack",
-    icon: "file",
+    icon: "skills",
     width: 860,
     height: 680,
     desktop: true,
@@ -86,7 +95,7 @@ const appDetails: Record<
     href: "/blog",
     path: "~/blog",
     title: "logs",
-    icon: "file",
+    icon: "blog",
     width: 800,
     height: 650,
     desktop: true,
@@ -96,7 +105,7 @@ const appDetails: Record<
     href: "/dev",
     path: "~/dev",
     title: "root",
-    icon: "terminal",
+    icon: "dev",
     width: 920,
     height: 720,
     requiresDev: true,
@@ -129,7 +138,7 @@ export function getWorkspaceApp(id: AppId): WorkspaceApp | null {
       href: `/blog/${post.slug}`,
       path: `~/blog/${post.slug}`,
       title: post.published ? "log" : "draft",
-      icon: "file",
+      icon: "post",
       width: 800,
       height: 680,
     };
@@ -142,7 +151,7 @@ export function getWorkspaceApp(id: AppId): WorkspaceApp | null {
       href: "/404",
       path: "~/404",
       title: "not found",
-      icon: "file",
+      icon: "not-found",
       width: 680,
       height: 520,
     };

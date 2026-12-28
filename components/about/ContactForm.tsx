@@ -2,6 +2,7 @@
 
 import { Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 type FormStatus =
   | { state: "idle" }
@@ -115,7 +116,9 @@ export function ContactForm() {
           disabled={submitting}
           className="inline-flex items-center gap-2 rounded-md border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
+          <Pixelated className="h-4 w-4">
+            <Send />
+          </Pixelated>
           {submitting ? "sending..." : "send message"}
         </button>
 

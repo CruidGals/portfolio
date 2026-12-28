@@ -1,6 +1,6 @@
 "use client";
 
-import { File, TerminalSquare, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -12,6 +12,8 @@ import {
 } from "react";
 import { useDesktopActions, type WindowPosition } from "./DesktopProvider";
 import type { WorkspaceApp } from "@/lib/workspace";
+import { appIcons } from "./app-icons";
+import { Pixelated } from "@/components/ui/Pixelated";
 
 type DesktopWindowProps = {
   app: WorkspaceApp;
@@ -146,7 +148,7 @@ export const DesktopWindow = memo(function DesktopWindow({
     };
   }, [app.id, moveWindow]);
 
-  const Icon = app.icon === "terminal" ? TerminalSquare : File;
+  const Icon = appIcons[app.icon];
   const style: CSSProperties = {
     width: `min(${app.width}px, calc(100vw - 32px))`,
     height: `min(${app.height}px, calc(100dvh - 32px))`,
@@ -174,7 +176,9 @@ export const DesktopWindow = memo(function DesktopWindow({
         onPointerCancel={finishDrag}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <Pixelated className="h-4 w-4 shrink-0">
+            <Icon />
+          </Pixelated>
           <span className="truncate">
             {app.path} — {app.title}
           </span>
@@ -186,7 +190,9 @@ export const DesktopWindow = memo(function DesktopWindow({
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => closeWindow(app.id)}
         >
-          <X className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+          <Pixelated className="h-3.5 w-3.5">
+            <X strokeWidth={2.25} />
+          </Pixelated>
         </button>
       </div>
       <div className="desktop-window-content">{children}</div>
