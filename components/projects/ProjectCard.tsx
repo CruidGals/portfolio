@@ -20,7 +20,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const mode = String(index).padStart(4, "0");
 
   return (
-    <article className="glitch rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)] p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[var(--line-bright)] hover:shadow-[0_16px_40px_rgba(93,255,138,0.08)] sm:p-5">
+    <article className="glitch rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[var(--line-bright)] sm:p-5">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="truncate text-[10px] uppercase tracking-widest text-[var(--text-mute)]">

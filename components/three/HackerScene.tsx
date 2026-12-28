@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@/components/three/usePrefersReducedMotion";
 
 const FOREST = "#07140c";
-const FOREST_DEEP = "#040c08";
 const CELL = "#1b7a3a";
 const SECTION = "#5dff8a";
 const GLYPHS = "0123456789ABCDEF";
@@ -244,18 +243,7 @@ export default function HackerScene() {
       vignetteLayer.width = width;
       vignetteLayer.height = height;
 
-      const background = backdropCtx.createRadialGradient(
-        width * 0.5,
-        height * -0.1,
-        40,
-        width * 0.5,
-        height * 0.35,
-        Math.max(width, height) * 0.85,
-      );
-      background.addColorStop(0, "#12331f");
-      background.addColorStop(0.42, FOREST);
-      background.addColorStop(1, FOREST_DEEP);
-      backdropCtx.fillStyle = background;
+      backdropCtx.fillStyle = FOREST;
       backdropCtx.fillRect(0, 0, width, height);
 
       const vignette = vignetteCtx.createRadialGradient(
@@ -383,10 +371,7 @@ export default function HackerScene() {
       const originX = 0;
       const originY = 3.85;
       const originZ = -1.15;
-      const shells = [
-        { radius: 1.82, color: "rgba(93, 255, 138, 0.36)" },
-        { radius: 1.9, color: "rgba(57, 255, 20, 0.09)" },
-      ];
+      const shells = [{ radius: 1.82, color: "rgba(93, 255, 138, 0.36)" }];
 
       for (let i = 0; i < ICOSA_VERTS.length; i += 1) {
         rotatePoint(ICOSA_VERTS[i], rotX, rotY, rotated[i]);
