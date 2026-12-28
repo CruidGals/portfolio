@@ -2,12 +2,12 @@ import { profile } from "@/lib/profile";
 
 export function EmptyLogs() {
   return (
-    <div className="rounded-lg border border-[var(--line)] bg-[var(--bg-forest-deep)]/60 p-5 text-sm leading-7">
+    <div className="rounded-lg border border-[var(--green)] bg-[var(--black)] p-5 text-sm leading-7">
       <p>
-        <span className="text-[var(--accent)]">{profile.prompt}</span>
-        <span className="text-[var(--text-mute)]">:~/blog$</span> ls logs/
+        <span className="text-[var(--green)]">{profile.prompt}</span>
+        <span className="text-[var(--green)]">:~/blog$</span> ls logs/
       </p>
-      <p className="text-[var(--danger)]">no logs found. check again later...</p>
+      <p className="text-[var(--green)]">no logs found. check again later...</p>
     </div>
   );
 }

@@ -35,10 +35,10 @@ export type CommandResult =
   | { type: "output"; node: ReactNode };
 
 const linkClass =
-  "text-[var(--accent)] underline decoration-[var(--accent-dim)] underline-offset-4 hover:decoration-[var(--accent)]";
+  "text-[var(--green)] underline decoration-[var(--green)] underline-offset-4 hover:no-underline";
 
 function Dim({ children }: { children: ReactNode }) {
-  return <span className="text-[var(--text-mute)]">{children}</span>;
+  return <span className="text-[var(--green)]">{children}</span>;
 }
 
 function Block({ children }: { children: ReactNode }) {
@@ -68,7 +68,7 @@ function helpOutput() {
       </p>
       {rows.map(([cmd, desc]) => (
         <p key={cmd} className="grid grid-cols-[minmax(7.5rem,auto)_1fr] gap-x-4">
-          <span className="text-[var(--accent)]">{cmd}</span>
+          <span className="text-[var(--green)]">{cmd}</span>
           <Dim>{desc}</Dim>
         </p>
       ))}
@@ -79,7 +79,7 @@ function helpOutput() {
 function whoamiOutput() {
   return (
     <Block>
-      <p className="text-[var(--accent)]">{profile.name}</p>
+      <p className="text-[var(--green)]">{profile.name}</p>
       <p>
         <Dim>role</Dim> {profile.title}
       </p>
@@ -106,7 +106,7 @@ function lsOutput() {
         <p key={entry.name} className="flex flex-wrap gap-x-3">
           <Dim>{entry.mode}</Dim>
           <Dim>{profile.handle}</Dim>
-          <span className="text-[var(--accent)]">
+          <span className="text-[var(--green)]">
             {entry.name}
             {entry.kind === "directory" ? "/" : ""}
           </span>
@@ -209,7 +209,7 @@ function experienceOutput() {
     <Block>
       {workExperience.map((job) => (
         <div key={`${job.company}-${job.dates}`} className="pb-3 last:pb-0">
-          <p className="text-[var(--accent)]">{job.company}</p>
+          <p className="text-[var(--green)]">{job.company}</p>
           <p>{job.role}</p>
           <p>
             <Dim>
@@ -236,7 +236,7 @@ function projectsOutput() {
     <Block>
       {projects.map((project) => (
         <div key={project.name} className="pb-3 last:pb-0">
-          <p className="text-[var(--accent)]">{project.name}</p>
+          <p className="text-[var(--green)]">{project.name}</p>
           <p>
             <Dim>
               {project.dates} · {project.stack.join(" / ")}
@@ -257,9 +257,9 @@ function projectsOutput() {
 function skillsOutput() {
   return (
     <Block>
-      <p className="text-[var(--accent)]">languages</p>
+      <p className="text-[var(--green)]">languages</p>
       <p>{skills.languages.join(" · ")}</p>
-      <p className="pt-2 text-[var(--accent)]">technologies</p>
+      <p className="pt-2 text-[var(--green)]">technologies</p>
       <p>{skills.technologies.join(" · ")}</p>
       <p className="pt-2">
         <Dim>concepts</Dim> {skills.concepts.join(" · ")}
@@ -357,7 +357,7 @@ export function sudoDeniedOutput(extra?: string) {
       <p>
         <Dim>[sudo] password for {profile.prompt}:</Dim> ********
       </p>
-      <p className="text-[var(--danger)]">
+      <p className="text-[var(--green)]">
         permission denied{extra ? `: ${extra}` : ""} — this box already belongs
         to {profile.handle}
       </p>
@@ -374,7 +374,7 @@ export function sudoGrantedOutput() {
       <p>
         <Dim>[sudo] password for {profile.prompt}:</Dim> ********
       </p>
-      <p className="text-[var(--accent)]">root access granted</p>
+      <p className="text-[var(--green)]">root access granted</p>
       <p>
         <Dim>session attached — opening /dev</Dim>
       </p>

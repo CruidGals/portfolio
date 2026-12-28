@@ -10,16 +10,16 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   return (
-    <article className="rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)]/70 transition-colors hover:border-[var(--line-bright)]">
+    <article className="rounded-lg border border-[var(--green)] bg-[var(--black)] hover:outline hover:outline-1 hover:outline-[var(--green)]">
       <Link href={`/blog/${post.slug}`} className="block p-4 sm:p-5">
-        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[var(--text-mute)]">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[var(--green)]">
           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
           <time dateTime={post.date}>{formatPostDate(post.date)}</time>
         </div>
-        <h2 className="mb-2 text-lg font-semibold text-[var(--accent)]">
+        <h2 className="mb-2 text-lg font-semibold text-[var(--green)]">
           {post.title}
         </h2>
-        <p className="mb-4 text-sm leading-6 text-[var(--text-dim)]">
+        <p className="mb-4 text-sm leading-6 text-[var(--green)]">
           {post.excerpt}
         </p>
         <TagList tags={post.tags} />

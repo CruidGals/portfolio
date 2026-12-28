@@ -31,7 +31,7 @@ export function LockSessionButton() {
         void lockSession();
       }}
       disabled={locking}
-      className="inline-flex items-center gap-2 rounded-md border border-[var(--accent-dim)] bg-[var(--accent-dim)]/20 px-4 py-2.5 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-dim)]/30 disabled:cursor-wait disabled:opacity-60"
+      className="inline-flex items-center gap-2 rounded-md border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
     >
       <Lock className="h-4 w-4" aria-hidden="true" />
       {locking ? "locking..." : "lock session"}

@@ -9,20 +9,20 @@ export function AboutApp() {
     <div className="space-y-10">
       <section>
         <SectionHeader>whoami</SectionHeader>
-        <p className="mb-6 text-sm text-[var(--text-dim)]">
-          <span className="text-[var(--accent)]">$</span> cat about.txt
+        <p className="mb-6 text-sm text-[var(--green)]">
+          <span className="text-[var(--green)]">$</span> cat about.txt
           <span className="blink">_</span>
         </p>
-        <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-mute)]">
+        <p className="text-xs uppercase tracking-[0.18em] text-[var(--green)]">
           {profile.handle} · {profile.title}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-semibold text-[var(--green)] sm:text-4xl">
           {profile.name}
         </h1>
-        <p className="mt-2 text-sm text-[var(--text-dim)]">
+        <p className="mt-2 text-sm text-[var(--green)]">
           {profile.headline}
         </p>
-        <p className="mt-5 max-w-3xl text-sm leading-7 text-[var(--text)] sm:text-base sm:leading-8">
+        <p className="mt-5 max-w-3xl text-sm leading-7 text-[var(--green)] sm:text-base sm:leading-8">
           {profile.summary}
         </p>
       </section>

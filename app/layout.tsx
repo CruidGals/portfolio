@@ -27,7 +27,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${ibmPlexMono.variable} h-full antialiased`}>
       <body className="relative h-dvh overflow-hidden font-mono">
         <SceneCanvas />
-        <div className="scanlines" />
         <DevSessionProvider>
           <DesktopProvider>
             <DesktopShell />

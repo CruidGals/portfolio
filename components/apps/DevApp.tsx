@@ -42,17 +42,17 @@ export function DevApp() {
     <div className="space-y-10">
       <section>
         <SectionHeader>session</SectionHeader>
-        <p className="mb-6 text-sm text-[var(--text-dim)]">
-          <span className="text-[var(--accent)]">$</span> sudo -s
+        <p className="mb-6 text-sm text-[var(--green)]">
+          <span className="text-[var(--green)]">$</span> sudo -s
           <span className="blink">_</span>
         </p>
-        <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-mute)]">
+        <p className="text-xs uppercase tracking-[0.18em] text-[var(--green)]">
           tty1 · root
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)] sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-semibold text-[var(--green)] sm:text-4xl">
           /dev
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-dim)]">
+        <p className="mt-2 max-w-2xl text-sm text-[var(--green)]">
           privileged inbox. browser session only — lock to drop the cookie.
         </p>
         <div className="mt-6">
@@ -63,47 +63,47 @@ export function DevApp() {
       <section>
         <SectionHeader>form-response</SectionHeader>
         {loadState.state === "loading" ? (
-          <p className="text-sm text-[var(--text-mute)]">
+          <p className="text-sm text-[var(--green)]">
             reading form-response...
           </p>
         ) : loadState.state === "failed" || result?.error ? (
-          <p className="text-sm text-[var(--danger)]">
+          <p className="text-sm text-[var(--green)]">
             {result?.error === "unavailable"
               ? "contact store is not configured."
               : "failed to read form-response."}
           </p>
         ) : result && result.messages.length === 0 ? (
-          <div className="rounded-lg border border-[var(--line)] bg-[var(--bg-forest-deep)]/60 p-5 text-sm leading-7">
-            <p className="text-[var(--text-mute)]">
+          <div className="rounded-lg border border-[var(--green)] bg-[var(--black)] p-5 text-sm leading-7">
+            <p className="text-[var(--green)]">
               $ select * from form-response
             </p>
-            <p className="text-[var(--danger)]">0 rows</p>
+            <p className="text-[var(--green)]">0 rows</p>
           </div>
         ) : (
           <div className="grid gap-4">
             {result?.messages.map((entry) => (
               <article
                 key={entry.id}
-                className="overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)]"
+                className="overflow-hidden rounded-lg border border-[var(--green)] bg-[var(--black)]"
               >
-                <TerminalChrome className="text-[10px] text-[var(--text-dim)] sm:text-xs">
+                <TerminalChrome className="text-[10px] text-[var(--green)] sm:text-xs">
                   {messageFileName(entry.id)}
                 </TerminalChrome>
                 <div className="grid gap-3 p-4 sm:p-5">
                   <header className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold text-[var(--text)]">
+                      <h2 className="text-base font-semibold text-[var(--green)]">
                         {entry.name}
                       </h2>
-                      <p className="mt-1 break-all text-sm text-[var(--accent)]">
+                      <p className="mt-1 break-all text-sm text-[var(--green)]">
                         {entry.email}
                       </p>
                     </div>
-                    <p className="shrink-0 text-xs text-[var(--text-mute)] sm:text-sm">
+                    <p className="shrink-0 text-xs text-[var(--green)] sm:text-sm">
                       {formatMessageTimestamp(entry.timestamp)}
                     </p>
                   </header>
-                  <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--text)]">
+                  <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--green)]">
                     {entry.message}
                   </p>
                 </div>

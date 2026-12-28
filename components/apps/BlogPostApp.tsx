@@ -12,7 +12,7 @@ export function BlogPostApp({ slug }: { slug: string }) {
     <>
       <Link
         href="/blog"
-        className="mb-6 inline-flex items-center gap-2 text-xs text-[var(--text-mute)] transition-colors hover:text-[var(--accent)]"
+        className="mb-6 inline-flex items-center gap-2 text-xs text-[var(--green)] underline-offset-4 hover:underline"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         cd ../logs
@@ -20,23 +20,23 @@ export function BlogPostApp({ slug }: { slug: string }) {
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
         {!post.published ? (
-          <span className="rounded border border-[var(--danger)] px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--danger)]">
+          <span className="rounded border border-[var(--green)] px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--green)]">
             draft
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-mute)]">
+        <span className="inline-flex items-center gap-1.5 text-xs text-[var(--green)]">
           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
           <time dateTime={post.date}>{formatPostDate(post.date)}</time>
         </span>
       </div>
 
-      <h1 className="mb-4 text-2xl font-semibold text-[var(--accent)] sm:text-3xl">
+      <h1 className="mb-4 text-2xl font-semibold text-[var(--green)] sm:text-3xl">
         {post.title}
       </h1>
       <div className="mb-8">
         <TagList tags={post.tags} />
       </div>
-      <div className="space-y-4 text-sm leading-7 text-[var(--text-dim)]">
+      <div className="space-y-4 text-sm leading-7 text-[var(--green)]">
         {post.content.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}

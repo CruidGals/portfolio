@@ -7,9 +7,9 @@ export function ProjectsApp() {
     <>
       <h1 className="sr-only">Project experience</h1>
       <SectionHeader>project experience</SectionHeader>
-      <p className="mb-8 text-sm text-[var(--text-dim)]">
-        <span className="text-[var(--accent)]">$</span> ls -la ~/builds
-        <span className="ml-3 text-[var(--text-mute)]">
+      <p className="mb-8 text-sm text-[var(--green)]">
+        <span className="text-[var(--green)]">$</span> ls -la ~/builds
+        <span className="ml-3 text-[var(--green)]">
           total {projects.length}
         </span>
         <span className="blink">_</span>

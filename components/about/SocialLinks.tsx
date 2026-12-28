@@ -2,7 +2,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { profile } from "@/lib/profile";
 
 const itemClass =
-  "glitch inline-flex items-center gap-2 rounded-md border border-[var(--line)] px-3 py-2 text-sm text-[var(--text-dim)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]";
+  "glitch inline-flex items-center gap-2 rounded-md border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] hover:bg-[var(--green)] hover:text-[var(--black)]";
 
 export function SocialLinks() {
   return (

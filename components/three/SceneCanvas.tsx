@@ -16,7 +16,7 @@ export function SceneCanvas() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--bg-forest)]">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--black)]">
       {ready ? <HackerScene /> : null}
     </div>
   );

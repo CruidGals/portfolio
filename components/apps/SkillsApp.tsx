@@ -6,14 +6,14 @@ import { skills } from "@/lib/profile";
 export function SkillsApp() {
   return (
     <>
-      <p className="mb-2 text-sm text-[var(--text-dim)]">
-        <span className="text-[var(--accent)]">$</span> cat stack.json
+      <p className="mb-2 text-sm text-[var(--green)]">
+        <span className="text-[var(--green)]">$</span> cat stack.json
         <span className="blink">_</span>
       </p>
-      <h1 className="mb-2 text-2xl font-semibold text-[var(--accent)]">
+      <h1 className="mb-2 text-2xl font-semibold text-[var(--green)]">
         stack
       </h1>
-      <p className="mb-10 max-w-2xl text-sm leading-6 text-[var(--text-dim)]">
+      <p className="mb-10 max-w-2xl text-sm leading-6 text-[var(--green)]">
         languages, runtimes, and the ideas I actually ship with.
       </p>
 

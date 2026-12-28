@@ -3,14 +3,13 @@
 import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@/components/three/usePrefersReducedMotion";
 
-const FOREST = "#07140c";
-const CELL = "#1b7a3a";
-const SECTION = "#5dff8a";
+const BLACK = "#000000";
+const GREEN = "#00ff41";
 const GLYPHS = "0123456789ABCDEF";
 const FOV = (48 * Math.PI) / 180;
 const PHI = (1 + Math.sqrt(5)) / 2;
 const GRID_STEPS = 18;
-const ALPHA_BUCKETS = 12;
+const GRID_MAX_DEPTH = 20;
 const MAX_BACKING_WIDTH = 1600;
 const FONT_STACK =
   "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
@@ -26,7 +25,6 @@ type RainDrop = {
   z: number;
   speed: number;
   glyph: string;
-  bright: number;
 };
 
 type View = {
@@ -137,16 +135,10 @@ function project(
   return true;
 }
 
-function fogAlpha(depth: number) {
-  if (depth <= 14) return 1;
-  if (depth >= 30) return 0;
-  return 1 - (depth - 14) / 16;
-}
-
 function buildRain(): RainDrop[] {
   const narrow = window.matchMedia("(max-width: 700px)").matches;
   const cols = narrow ? 16 : 24;
-  const perCol = narrow ? 5 : 6;
+  const perCol = narrow ? 2 : 3;
   const drops: RainDrop[] = [];
 
   for (let col = 0; col < cols; col += 1) {
@@ -163,7 +155,6 @@ function buildRain(): RainDrop[] {
         z,
         speed: 0.85 + (col % 7) * 0.26 + row * 0.05,
         glyph: GLYPHS[(col * 3 + row * 5) % 16] ?? "0",
-        bright: row === 0 ? 0.9 : 0.14 + (row % 3) * 0.08,
       });
     }
   }
@@ -181,10 +172,6 @@ function rotatePoint(point: Vec3, rx: number, ry: number, out: Vec3) {
   out.x = x1;
   out.y = point.y * cosX - z1 * sinX;
   out.z = point.y * sinX + z1 * cosX;
-}
-
-function makeBuckets() {
-  return Array.from({ length: ALPHA_BUCKETS }, () => new Path2D());
 }
 
 export default function HackerScene() {
@@ -209,10 +196,6 @@ export default function HackerScene() {
     let rotX = 0;
     let rotY = 0;
     let drops = buildRain();
-    const backdrop = document.createElement("canvas");
-    const backdropCtx = backdrop.getContext("2d", { alpha: false });
-    const vignetteLayer = document.createElement("canvas");
-    const vignetteCtx = vignetteLayer.getContext("2d");
     const gridStart = { x: 0, y: 0, z: 0 };
     const gridEnd = { x: 0, y: 0, z: 0 };
     const pointer = { x: 0, y: 0 };
@@ -233,34 +216,6 @@ export default function HackerScene() {
     const projectedA: Projected = { x: 0, y: 0, depth: 0 };
     const projectedB: Projected = { x: 0, y: 0, depth: 0 };
     const rotated = ICOSA_VERTS.map(() => ({ x: 0, y: 0, z: 0 }));
-    const cellPaths = makeBuckets();
-    const sectionPaths = makeBuckets();
-
-    const rebuildBackdrop = () => {
-      if (!backdropCtx || !vignetteCtx) return;
-      backdrop.width = width;
-      backdrop.height = height;
-      vignetteLayer.width = width;
-      vignetteLayer.height = height;
-
-      backdropCtx.fillStyle = FOREST;
-      backdropCtx.fillRect(0, 0, width, height);
-
-      const vignette = vignetteCtx.createRadialGradient(
-        width * 0.5,
-        height * 0.5,
-        Math.min(width, height) * 0.2,
-        width * 0.5,
-        height * 0.5,
-        Math.max(width, height) * 0.72,
-      );
-      vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
-      vignette.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-      vignetteCtx.clearRect(0, 0, width, height);
-      vignetteCtx.fillStyle = vignette;
-      vignetteCtx.fillRect(0, 0, width, height);
-    };
-
     const resize = () => {
       const cssWidth = window.innerWidth || 1;
       const cssHeight = window.innerHeight || 1;
@@ -270,7 +225,6 @@ export default function HackerScene() {
       canvas.width = width;
       canvas.height = height;
       drops = buildRain();
-      rebuildBackdrop();
       draw(0);
     };
 
@@ -279,42 +233,28 @@ export default function HackerScene() {
       pointer.y = (event.clientY / (window.innerHeight || 1)) * 2 - 1;
     };
 
-    const addGridSegment = (
-      start: Vec3,
-      end: Vec3,
-      section: boolean,
-      baseAlpha: number,
-    ) => {
-      const paths = section ? sectionPaths : cellPaths;
+    const addGridSegment = (start: Vec3, end: Vec3) => {
       let prevVisible = false;
 
       for (let stepIndex = 0; stepIndex <= GRID_STEPS; stepIndex += 1) {
         const t = stepIndex / GRID_STEPS;
-        const visible = project(
-          start.x + (end.x - start.x) * t,
-          start.y + (end.y - start.y) * t,
-          start.z + (end.z - start.z) * t,
-          view,
-          width,
-          height,
-          projectedB,
-        );
+        const visible =
+          project(
+            start.x + (end.x - start.x) * t,
+            start.y + (end.y - start.y) * t,
+            start.z + (end.z - start.z) * t,
+            view,
+            width,
+            height,
+            projectedB,
+          ) && projectedB.depth < GRID_MAX_DEPTH;
         if (!visible) {
           prevVisible = false;
           continue;
         }
         if (prevVisible) {
-          const alpha =
-            baseAlpha * fogAlpha((projectedA.depth + projectedB.depth) / 2);
-          if (alpha >= 0.02) {
-            const bucket = Math.min(
-              ALPHA_BUCKETS - 1,
-              Math.round(alpha * (ALPHA_BUCKETS - 1)),
-            );
-            const path = paths[bucket];
-            path.moveTo(projectedA.x, projectedA.y);
-            path.lineTo(projectedB.x, projectedB.y);
-          }
+          ctx.moveTo(projectedA.x, projectedA.y);
+          ctx.lineTo(projectedB.x, projectedB.y);
         }
         projectedA.x = projectedB.x;
         projectedA.y = projectedB.y;
@@ -324,97 +264,78 @@ export default function HackerScene() {
     };
 
     const drawGrid = () => {
-      const extent = 28;
-      const step = 0.55;
-      const sectionEvery = 5;
+      const extent = 6;
+      const step = 2.75;
       const zNear = 10;
       const zFar = -18;
       const x0 = -extent * step;
       const x1 = extent * step;
 
-      for (let i = 0; i < ALPHA_BUCKETS; i += 1) {
-        cellPaths[i] = new Path2D();
-        sectionPaths[i] = new Path2D();
-      }
-
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = GREEN;
+      ctx.beginPath();
       for (let i = -extent; i <= extent; i += 1) {
         const coord = i * step;
-        const section = i % sectionEvery === 0;
-        const alpha = section ? 0.55 : 0.28;
         gridStart.x = coord;
-        gridStart.y = 0;
         gridStart.z = zFar;
         gridEnd.x = coord;
-        gridEnd.y = 0;
         gridEnd.z = zNear;
-        addGridSegment(gridStart, gridEnd, section, alpha);
+        addGridSegment(gridStart, gridEnd);
         gridStart.x = x0;
         gridStart.z = coord;
         gridEnd.x = x1;
         gridEnd.z = coord;
-        addGridSegment(gridStart, gridEnd, section, alpha);
+        addGridSegment(gridStart, gridEnd);
       }
-
-      ctx.lineWidth = 1;
-      for (let bucket = 1; bucket < ALPHA_BUCKETS; bucket += 1) {
-        const alpha = bucket / (ALPHA_BUCKETS - 1);
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = CELL;
-        ctx.stroke(cellPaths[bucket]);
-        ctx.strokeStyle = SECTION;
-        ctx.stroke(sectionPaths[bucket]);
-      }
-      ctx.globalAlpha = 1;
+      ctx.stroke();
     };
 
     const drawCore = () => {
       const originX = 0;
       const originY = 3.85;
       const originZ = -1.15;
-      const shells = [{ radius: 1.82, color: "rgba(93, 255, 138, 0.36)" }];
+      const radius = 1.82;
 
       for (let i = 0; i < ICOSA_VERTS.length; i += 1) {
         rotatePoint(ICOSA_VERTS[i], rotX, rotY, rotated[i]);
       }
 
       ctx.lineWidth = 1;
-      for (const shell of shells) {
-        ctx.strokeStyle = shell.color;
-        ctx.beginPath();
-        for (const [ia, ib] of ICOSA_EDGES) {
-          const a = rotated[ia];
-          const b = rotated[ib];
-          const aVisible = project(
-            originX + a.x * shell.radius,
-            originY + a.y * shell.radius,
-            originZ + a.z * shell.radius,
-            view,
-            width,
-            height,
-            projectedA,
-          );
-          const bVisible = project(
-            originX + b.x * shell.radius,
-            originY + b.y * shell.radius,
-            originZ + b.z * shell.radius,
-            view,
-            width,
-            height,
-            projectedB,
-          );
-          if (!aVisible || !bVisible) continue;
-          ctx.moveTo(projectedA.x, projectedA.y);
-          ctx.lineTo(projectedB.x, projectedB.y);
-        }
-        ctx.stroke();
+      ctx.strokeStyle = GREEN;
+      ctx.beginPath();
+      for (const [ia, ib] of ICOSA_EDGES) {
+        const a = rotated[ia];
+        const b = rotated[ib];
+        const aVisible = project(
+          originX + a.x * radius,
+          originY + a.y * radius,
+          originZ + a.z * radius,
+          view,
+          width,
+          height,
+          projectedA,
+        );
+        const bVisible = project(
+          originX + b.x * radius,
+          originY + b.y * radius,
+          originZ + b.z * radius,
+          view,
+          width,
+          height,
+          projectedB,
+        );
+        if (!aVisible || !bVisible) continue;
+        ctx.moveTo(projectedA.x, projectedA.y);
+        ctx.lineTo(projectedB.x, projectedB.y);
       }
+      ctx.stroke();
     };
 
     const drawRain = () => {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      ctx.fillStyle = GREEN;
       let lastFont = "";
-      let lastFill = "";
 
       for (const drop of drops) {
         const y = reduced
@@ -423,36 +344,19 @@ export default function HackerScene() {
         if (!project(drop.x, y, drop.z, view, width, height, projectedA)) {
           continue;
         }
-
-        const depthFade =
-          Math.min(1, Math.max(0, (projectedA.depth - 1.2) / 2.8)) *
-          Math.min(1, Math.max(0, (26 - projectedA.depth) / 15));
-        const sideFade = Math.min(
-          1,
-          Math.max(0, (Math.hypot(drop.x, drop.z) - 1.2) / 4.3),
-        );
-        const alpha =
-          depthFade * (0.42 + 0.58 * sideFade) * (0.28 + 0.27 * drop.bright);
-        if (alpha < 0.04) continue;
+        if (projectedA.depth < 2 || projectedA.depth > 22) continue;
 
         const size = Math.min(
           28,
           Math.max(10, Math.round(22 * (9.5 / Math.max(projectedA.depth, 0.8)))),
         );
         const font = RAIN_FONTS[size - 10] ?? RAIN_FONTS[3];
-        const fill = drop.bright > 0.6 ? "#39ff14" : "#5dff8a";
         if (font !== lastFont) {
           ctx.font = font;
           lastFont = font;
         }
-        if (fill !== lastFill) {
-          ctx.fillStyle = fill;
-          lastFill = fill;
-        }
-        ctx.globalAlpha = alpha;
         ctx.fillText(drop.glyph, projectedA.x, projectedA.y);
       }
-      ctx.globalAlpha = 1;
     };
 
     const draw = (dt: number) => {
@@ -470,13 +374,12 @@ export default function HackerScene() {
       }
 
       lookAt(camera, look, view);
-      ctx.drawImage(backdrop, 0, 0);
+      ctx.fillStyle = BLACK;
+      ctx.fillRect(0, 0, width, height);
 
       drawGrid();
       drawCore();
       drawRain();
-
-      ctx.drawImage(vignetteLayer, 0, 0);
     };
 
     const tick = (now: number) => {

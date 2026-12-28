@@ -20,17 +20,17 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const mode = String(index).padStart(4, "0");
 
   return (
-    <article className="glitch rounded-lg border border-[var(--line)] bg-[var(--panel-elevated)] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[var(--line-bright)] sm:p-5">
+    <article className="glitch rounded-lg border border-[var(--green)] bg-[var(--black)] p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-5">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate text-[10px] uppercase tracking-widest text-[var(--text-mute)]">
+          <p className="truncate text-[10px] uppercase tracking-widest text-[var(--green)]">
             drwxr-xr-x {mode} kc staff ./{slug}
           </p>
-          <h3 className="mt-1 text-base font-semibold tracking-wide text-[var(--text)] sm:text-lg">
+          <h3 className="mt-1 text-base font-semibold tracking-wide text-[var(--green)] sm:text-lg">
             {project.name}
           </h3>
         </div>
-        <p className="shrink-0 text-xs text-[var(--accent)] sm:text-sm">
+        <p className="shrink-0 text-xs text-[var(--green)] sm:text-sm">
           {project.dates}
         </p>
       </header>
@@ -39,7 +39,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         {project.stack.map((item) => (
           <li
             key={item}
-            className="rounded-sm border border-[var(--line-bright)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--accent)]"
+            className="rounded-sm border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
           >
             {item}
           </li>
@@ -52,7 +52,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${project.name} on GitHub`}
-          className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--text-dim)] transition-colors hover:text-[var(--accent)]"
+          className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--green)] underline-offset-4 hover:underline"
         >
           <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
@@ -61,13 +61,13 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         </a>
       ) : null}
 
-      <p className="mt-5 border-t border-[var(--line)] pt-4 text-[10px] uppercase tracking-[0.2em] text-[var(--text-mute)]">
+      <p className="mt-5 border-t border-[var(--green)] pt-4 text-[10px] uppercase tracking-[0.2em] text-[var(--green)]">
         {"// build log"}
       </p>
-      <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-[var(--text-dim)]">
+      <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-[var(--green)]">
         {project.bullets.map((bullet) => (
           <li key={bullet} className="flex items-baseline gap-2">
-            <span className="shrink-0 text-[var(--accent)]" aria-hidden="true">
+            <span className="shrink-0 text-[var(--green)]" aria-hidden="true">
               $
             </span>
             <span>{bullet}</span>

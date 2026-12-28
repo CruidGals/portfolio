@@ -31,12 +31,12 @@ type LogItem = {
 };
 
 const linkClass =
-  "text-[var(--accent)] underline decoration-[var(--accent-dim)] underline-offset-4 hover:decoration-[var(--accent)]";
+  "text-[var(--green)] underline decoration-[var(--green)] underline-offset-4 hover:no-underline";
 
 function PromptEcho({ command }: { command: string }) {
   return (
     <p className="flex flex-wrap gap-x-2">
-      <span className="shrink-0 text-[var(--accent)]">
+      <span className="shrink-0 text-[var(--green)]">
         {profile.prompt}:~$
       </span>
       <span>{command}</span>
@@ -264,7 +264,7 @@ export function Terminal() {
           {
             id: nextId(),
             node: (
-              <p className="text-[var(--text-mute)]">
+              <p className="text-[var(--green)]">
                 [sudo] password for {profile.prompt}: ^C
               </p>
             ),
@@ -353,7 +353,7 @@ export function Terminal() {
           {
             id: nextId(),
             node: (
-              <p className="text-[var(--text-mute)]">{matches.join("    ")}</p>
+              <p className="text-[var(--green)]">{matches.join("    ")}</p>
             ),
           },
         ]);
@@ -363,7 +363,7 @@ export function Terminal() {
 
   return (
     <div
-      className="grid-fade flex min-h-[320px] flex-1 rounded-lg border border-[var(--line)] bg-[rgba(4,12,8,0.72)] p-3 sm:min-h-[380px] sm:p-5"
+      className="flex min-h-[320px] flex-1 rounded-lg border border-[var(--green)] bg-[var(--black)] p-3 sm:min-h-[380px] sm:p-5"
       onClick={() => inputRef.current?.focus()}
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col text-xs leading-6 sm:text-sm sm:leading-7">
@@ -374,21 +374,21 @@ export function Terminal() {
         >
           {bootLines.map((line) => (
             <p key={line} className="flex gap-3">
-              <span className="text-[var(--accent)]">[  OK  ]</span>
-              <span className="text-[var(--text-dim)]">{line}</span>
+              <span className="text-[var(--green)]">[  OK  ]</span>
+              <span className="text-[var(--green)]">{line}</span>
             </p>
           ))}
 
           {showIntro ? (
             <div className="mt-4 space-y-3">
-              <p className="text-[var(--text-mute)]">
+              <p className="text-[var(--green)]">
                 last login: tty1 on {profile.handle}
               </p>
-              <p className="text-[var(--accent)]">{profile.name}</p>
-              <p className="text-[var(--text-dim)]">
+              <p className="text-[var(--green)]">{profile.name}</p>
+              <p className="text-[var(--green)]">
                 {profile.title} · {profile.headline}
               </p>
-              <p className="max-w-3xl text-[var(--text)]">
+              <p className="max-w-3xl text-[var(--green)]">
                 {skipped ? (
                   profile.summary
                 ) : (
@@ -442,13 +442,13 @@ export function Terminal() {
                 </div>
               ) : null}
               {ready ? (
-                <p className="text-[var(--text-mute)]">
+                <p className="text-[var(--green)]">
                   type `help` to list commands
                 </p>
               ) : (
                 <button
                   type="button"
-                  className="text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+                  className="text-left text-[var(--green)] underline-offset-4 hover:underline"
                   onClick={skipBoot}
                 >
                   esc skips boot
@@ -458,7 +458,7 @@ export function Terminal() {
           ) : (
             <button
               type="button"
-              className="mt-3 text-left text-[var(--text-mute)] hover:text-[var(--accent)]"
+              className="mt-3 text-left text-[var(--green)] underline-offset-4 hover:underline"
               onClick={skipBoot}
             >
               skipping init… press esc
@@ -474,12 +474,12 @@ export function Terminal() {
 
         <form
           onSubmit={onSubmit}
-          className="mt-3 flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3"
+          className="mt-3 flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--green)] pt-3"
         >
           <label htmlFor="terminal-input" className="sr-only">
             {passwordMode ? "sudo password" : "terminal command"}
           </label>
-          <span className="shrink-0 text-[var(--accent)]">
+          <span className="shrink-0 text-[var(--green)]">
             {passwordMode
               ? `[sudo] password for ${profile.prompt}:`
               : `${profile.prompt}:~$`}
@@ -496,11 +496,11 @@ export function Terminal() {
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-base text-[var(--text)] caret-[var(--accent)] outline-none disabled:cursor-default sm:text-sm"
+            className="min-w-0 flex-1 bg-transparent text-base text-[var(--green)] caret-[var(--green)] outline-none disabled:cursor-default sm:text-sm"
             aria-label={passwordMode ? "sudo password" : "terminal command"}
           />
           {ready ? (
-            <span className="blink pointer-events-none hidden text-[var(--accent)] sm:inline">
+            <span className="blink pointer-events-none hidden text-[var(--green)] sm:inline">
               _
             </span>
           ) : null}

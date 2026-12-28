@@ -74,7 +74,7 @@ export function Typewriter({
     <span className={className}>
       <span ref={textRef} />
       {cursor ? (
-        <span ref={cursorRef} className="blink text-[var(--accent)]">
+        <span ref={cursorRef} className="blink text-[var(--green)]">
           █
         </span>
       ) : null}

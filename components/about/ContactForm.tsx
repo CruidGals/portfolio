@@ -10,7 +10,7 @@ type FormStatus =
   | { state: "error"; message: string };
 
 const fieldClass =
-  "w-full rounded-md border border-[var(--line)] bg-[rgba(4,12,8,0.72)] px-3 py-2.5 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-mute)] focus:border-[var(--accent)]";
+  "w-full rounded-md border border-[var(--green)] bg-[var(--black)] px-3 py-2.5 text-sm text-[var(--green)] outline-none transition-colors placeholder:text-[var(--green)] focus:border-[var(--green)]";
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>({ state: "idle" });
@@ -64,7 +64,7 @@ export function ContactForm() {
       className="mt-8 max-w-2xl space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm text-[var(--text-dim)]">
+        <label className="grid gap-1.5 text-sm text-[var(--green)]">
           <span>name</span>
           <input
             type="text"
@@ -77,7 +77,7 @@ export function ContactForm() {
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm text-[var(--text-dim)]">
+        <label className="grid gap-1.5 text-sm text-[var(--green)]">
           <span>email</span>
           <input
             type="email"
@@ -91,7 +91,7 @@ export function ContactForm() {
         </label>
       </div>
 
-      <label className="grid gap-1.5 text-sm text-[var(--text-dim)]">
+      <label className="grid gap-1.5 text-sm text-[var(--green)]">
         <span>message</span>
         <textarea
           name="message"
@@ -113,7 +113,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-md border border-[var(--accent-dim)] bg-[var(--accent-dim)]/20 px-4 py-2.5 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-dim)]/30 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
           {submitting ? "sending..." : "send message"}
@@ -124,8 +124,8 @@ export function ContactForm() {
             role="status"
             className={
               status.state === "success"
-                ? "text-sm text-[var(--accent)]"
-                : "text-sm text-[var(--danger)]"
+                ? "text-sm text-[var(--green)]"
+                : "text-sm text-[var(--green)]"
             }
           >
             {status.message}

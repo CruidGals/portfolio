@@ -8,14 +8,14 @@ export function BlogApp() {
 
   return (
     <>
-      <p className="mb-2 text-sm text-[var(--text-dim)]">
-        <span className="text-[var(--accent)]">$</span> ls logs/
+      <p className="mb-2 text-sm text-[var(--green)]">
+        <span className="text-[var(--green)]">$</span> ls logs/
         <span className="blink">_</span>
       </p>
-      <h1 className="mb-2 text-2xl font-semibold text-[var(--accent)]">
+      <h1 className="mb-2 text-2xl font-semibold text-[var(--green)]">
         logs
       </h1>
-      <p className="mb-5 max-w-2xl text-sm leading-6 text-[var(--text-dim)]">
+      <p className="mb-5 max-w-2xl text-sm leading-6 text-[var(--green)]">
         write-ups on systems, ML, and cool things I build in my free time.
       </p>
 
