@@ -46,6 +46,7 @@ a {
 .scene-canvas {
   display: block;
   contain: strict;
+  image-rendering: pixelated;
 }
 
 .panel {

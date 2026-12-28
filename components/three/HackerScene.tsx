@@ -5,18 +5,25 @@ import { usePrefersReducedMotion } from "@/components/three/usePrefersReducedMot
 
 const BLACK = "#000000";
 const GREEN = "#00ff41";
-const GLYPHS = "0123456789ABCDEF";
+
+// Retro knobs: tweak these two to change the look.
+const FPS = 30;
+const PIXEL_SIZE = 2; // screen pixels per background pixel; higher is chunkier
 const FOV = (48 * Math.PI) / 180;
 const PHI = (1 + Math.sqrt(5)) / 2;
 const GRID_STEPS = 18;
 const GRID_MAX_DEPTH = 20;
-const MAX_BACKING_WIDTH = 1600;
-const FONT_STACK =
-  "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-const RAIN_FONTS = Array.from(
-  { length: 19 },
-  (_, index) => `600 ${index + 10}px ${FONT_STACK}`,
-);
+// 5x7 bitmaps for 0-F, one number per row, so characters stay hard-edged.
+const GLYPH_ROWS = [
+  [14, 17, 19, 21, 25, 17, 14], [4, 12, 4, 4, 4, 4, 14],
+  [14, 17, 1, 2, 4, 8, 31], [31, 2, 4, 2, 1, 17, 14],
+  [2, 6, 10, 18, 31, 2, 2], [31, 16, 30, 1, 1, 17, 14],
+  [6, 8, 16, 30, 17, 17, 14], [31, 1, 2, 4, 8, 8, 8],
+  [14, 17, 17, 14, 17, 17, 14], [14, 17, 17, 15, 1, 2, 12],
+  [14, 17, 17, 31, 17, 17, 17], [30, 17, 17, 30, 17, 17, 30],
+  [14, 17, 16, 16, 16, 17, 14], [28, 18, 17, 17, 17, 18, 28],
+  [31, 16, 16, 30, 16, 16, 31], [31, 16, 16, 30, 16, 16, 16],
+];
 
 type Vec3 = { x: number; y: number; z: number };
 type RainDrop = {
@@ -24,7 +31,7 @@ type RainDrop = {
   y: number;
   z: number;
   speed: number;
-  glyph: string;
+  glyph: number;
 };
 
 type View = {
@@ -154,7 +161,7 @@ function buildRain(): RainDrop[] {
         y: (row / perCol) * 12.5 - 1.4 + (col % 5) * 0.28,
         z,
         speed: 0.85 + (col % 7) * 0.26 + row * 0.05,
-        glyph: GLYPHS[(col * 3 + row * 5) % 16] ?? "0",
+        glyph: (col * 3 + row * 5) % 16,
       });
     }
   }
@@ -182,10 +189,7 @@ export default function HackerScene() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d", {
-      alpha: false,
-      desynchronized: true,
-    });
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
     let width = 0;
@@ -217,11 +221,8 @@ export default function HackerScene() {
     const projectedB: Projected = { x: 0, y: 0, depth: 0 };
     const rotated = ICOSA_VERTS.map(() => ({ x: 0, y: 0, z: 0 }));
     const resize = () => {
-      const cssWidth = window.innerWidth || 1;
-      const cssHeight = window.innerHeight || 1;
-      const scale = Math.min(1, MAX_BACKING_WIDTH / cssWidth);
-      width = Math.max(1, Math.round(cssWidth * scale));
-      height = Math.max(1, Math.round(cssHeight * scale));
+      width = Math.max(1, Math.ceil(window.innerWidth / PIXEL_SIZE));
+      height = Math.max(1, Math.ceil(window.innerHeight / PIXEL_SIZE));
       canvas.width = width;
       canvas.height = height;
       drops = buildRain();
@@ -231,6 +232,40 @@ export default function HackerScene() {
     const onPointerMove = (event: PointerEvent) => {
       pointer.x = (event.clientX / (window.innerWidth || 1)) * 2 - 1;
       pointer.y = (event.clientY / (window.innerHeight || 1)) * 2 - 1;
+    };
+
+    const pixelLine = (from: Projected, to: Projected) => {
+      let x = Math.round(from.x);
+      let y = Math.round(from.y);
+      const endX = Math.round(to.x);
+      const endY = Math.round(to.y);
+      if (
+        Math.max(x, endX) < 0 ||
+        Math.min(x, endX) >= width ||
+        Math.max(y, endY) < 0 ||
+        Math.min(y, endY) >= height
+      ) {
+        return;
+      }
+      const dx = Math.abs(endX - x);
+      const dy = -Math.abs(endY - y);
+      const stepX = x < endX ? 1 : -1;
+      const stepY = y < endY ? 1 : -1;
+      let error = dx + dy;
+
+      for (;;) {
+        ctx.fillRect(x, y, 1, 1);
+        if (x === endX && y === endY) return;
+        const doubled = 2 * error;
+        if (doubled >= dy) {
+          error += dy;
+          x += stepX;
+        }
+        if (doubled <= dx) {
+          error += dx;
+          y += stepY;
+        }
+      }
     };
 
     const addGridSegment = (start: Vec3, end: Vec3) => {
@@ -252,10 +287,7 @@ export default function HackerScene() {
           prevVisible = false;
           continue;
         }
-        if (prevVisible) {
-          ctx.moveTo(projectedA.x, projectedA.y);
-          ctx.lineTo(projectedB.x, projectedB.y);
-        }
+        if (prevVisible) pixelLine(projectedA, projectedB);
         projectedA.x = projectedB.x;
         projectedA.y = projectedB.y;
         projectedA.depth = projectedB.depth;
@@ -271,9 +303,6 @@ export default function HackerScene() {
       const x0 = -extent * step;
       const x1 = extent * step;
 
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = GREEN;
-      ctx.beginPath();
       for (let i = -extent; i <= extent; i += 1) {
         const coord = i * step;
         gridStart.x = coord;
@@ -287,7 +316,6 @@ export default function HackerScene() {
         gridEnd.z = coord;
         addGridSegment(gridStart, gridEnd);
       }
-      ctx.stroke();
     };
 
     const drawCore = () => {
@@ -300,9 +328,6 @@ export default function HackerScene() {
         rotatePoint(ICOSA_VERTS[i], rotX, rotY, rotated[i]);
       }
 
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = GREEN;
-      ctx.beginPath();
       for (const [ia, ib] of ICOSA_EDGES) {
         const a = rotated[ia];
         const b = rotated[ib];
@@ -325,18 +350,11 @@ export default function HackerScene() {
           projectedB,
         );
         if (!aVisible || !bVisible) continue;
-        ctx.moveTo(projectedA.x, projectedA.y);
-        ctx.lineTo(projectedB.x, projectedB.y);
+        pixelLine(projectedA, projectedB);
       }
-      ctx.stroke();
     };
 
     const drawRain = () => {
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = GREEN;
-      let lastFont = "";
-
       for (const drop of drops) {
         const y = reduced
           ? drop.y
@@ -346,16 +364,17 @@ export default function HackerScene() {
         }
         if (projectedA.depth < 2 || projectedA.depth > 22) continue;
 
-        const size = Math.min(
-          28,
-          Math.max(10, Math.round(22 * (9.5 / Math.max(projectedA.depth, 0.8)))),
-        );
-        const font = RAIN_FONTS[size - 10] ?? RAIN_FONTS[3];
-        if (font !== lastFont) {
-          ctx.font = font;
-          lastFont = font;
-        }
-        ctx.fillText(drop.glyph, projectedA.x, projectedA.y);
+        // Near characters are drawn at double size.
+        const size = projectedA.depth < 8 ? 2 : 1;
+        const left = Math.round(projectedA.x - 2.5 * size);
+        const top = Math.round(projectedA.y - 3.5 * size);
+        GLYPH_ROWS[drop.glyph].forEach((bits, row) => {
+          for (let col = 0; col < 5; col += 1) {
+            if (bits & (16 >> col)) {
+              ctx.fillRect(left + col * size, top + row * size, size, size);
+            }
+          }
+        });
       }
     };
 
@@ -377,6 +396,7 @@ export default function HackerScene() {
       ctx.fillStyle = BLACK;
       ctx.fillRect(0, 0, width, height);
 
+      ctx.fillStyle = GREEN;
       drawGrid();
       drawCore();
       drawRain();
@@ -385,6 +405,8 @@ export default function HackerScene() {
     const tick = (now: number) => {
       raf = window.requestAnimationFrame(tick);
       if (document.hidden) return;
+      // 1ms of slack so timer jitter does not skip an extra display frame.
+      if (now - lastFrame < 1000 / FPS - 1) return;
       const dt =
         lastFrame === 0 ? 1 / 60 : Math.min((now - lastFrame) / 1000, 0.1);
       lastFrame = now;
