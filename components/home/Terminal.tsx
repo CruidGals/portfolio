@@ -363,7 +363,7 @@ export function Terminal() {
 
   return (
     <div
-      className="flex min-h-[320px] flex-1 rounded-lg border border-[var(--green)] bg-[var(--black)] p-3 sm:min-h-[380px] sm:p-5"
+      className="flex min-h-[320px] flex-1 border border-[var(--green)] bg-[var(--black)] p-3 sm:min-h-[380px] sm:p-5"
       onClick={() => inputRef.current?.focus()}
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col text-xs leading-6 sm:text-sm sm:leading-7">

@@ -7,7 +7,7 @@ export function EducationCard() {
   const { education } = profile;
 
   return (
-    <article className="overflow-hidden rounded-lg border border-[var(--green)] bg-[var(--black)]">
+    <article className="overflow-hidden border border-[var(--green)] bg-[var(--black)]">
       <TerminalChrome className="text-[10px] text-[var(--green)] sm:text-xs">
         edu.log — penn-state
       </TerminalChrome>
@@ -49,7 +49,7 @@ export function EducationCard() {
           {education.coursework.map((course) => (
             <li
               key={course}
-              className="rounded-sm border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
+              className="border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
             >
               {course}
             </li>

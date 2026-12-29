@@ -21,7 +21,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const mode = String(index).padStart(4, "0");
 
   return (
-    <article className="rounded-lg border border-[var(--green)] bg-[var(--black)] p-4 sm:p-5">
+    <article className="border border-[var(--green)] bg-[var(--black)] p-4 sm:p-5">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="truncate text-[10px] uppercase tracking-widest text-[var(--green)]">
@@ -40,7 +40,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         {project.stack.map((item) => (
           <li
             key={item}
-            className="rounded-sm border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
+            className="border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
           >
             {item}
           </li>

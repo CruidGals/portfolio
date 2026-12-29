@@ -31,7 +31,7 @@ export function NotFoundApp() {
 
       <button
         type="button"
-        className="mb-8 inline-flex items-center gap-2 rounded border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]"
+        className="mb-8 inline-flex items-center gap-2 border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]"
         onClick={() => openWindow("boot")}
       >
         <Pixelated className="h-4 w-4">

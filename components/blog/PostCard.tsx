@@ -11,7 +11,7 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   return (
-    <article className="rounded-lg border border-[var(--green)] bg-[var(--black)] hover:outline hover:outline-1 hover:outline-[var(--green)]">
+    <article className="border border-[var(--green)] bg-[var(--black)] hover:outline hover:outline-1 hover:outline-[var(--green)]">
       <Link href={`/blog/${post.slug}`} className="block p-4 sm:p-5">
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[var(--green)]">
           <Pixelated className="h-3.5 w-3.5">

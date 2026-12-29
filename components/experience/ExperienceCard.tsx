@@ -12,7 +12,7 @@ export function ExperienceCard({ job, index }: ExperienceCardProps) {
   const windowId = String(index + 1).padStart(2, "0");
 
   return (
-    <article className="overflow-hidden rounded-lg border border-[var(--green)] bg-[var(--black)]">
+    <article className="overflow-hidden border border-[var(--green)] bg-[var(--black)]">
       <TerminalChrome className="text-[10px] text-[var(--green)] sm:text-xs">
         job_{windowId}.log — {job.company.toLowerCase()}
       </TerminalChrome>
@@ -44,7 +44,7 @@ export function ExperienceCard({ job, index }: ExperienceCardProps) {
           {job.tags.map((tag) => (
             <li
               key={tag}
-              className="rounded-sm border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
+              className="border border-[var(--green)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--green)]"
             >
               {tag}
             </li>

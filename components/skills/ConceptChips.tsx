@@ -8,7 +8,7 @@ export function ConceptChips({ concepts }: ConceptChipsProps) {
       {concepts.map((concept) => (
         <li
           key={concept}
-          className="rounded-full border border-[var(--green)] px-3 py-1.5 text-xs text-[var(--green)]"
+          className="border border-[var(--green)] px-3 py-1.5 text-xs text-[var(--green)]"
         >
           {concept}
         </li>

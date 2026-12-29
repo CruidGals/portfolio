@@ -3,7 +3,7 @@ import { profile } from "@/lib/profile";
 import { Pixelated } from "@/components/ui/Pixelated";
 
 const itemClass =
-  "inline-flex items-center gap-2 rounded-md border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]";
+  "inline-flex items-center gap-2 border border-[var(--green)] px-3 py-2 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)]";
 
 export function SocialLinks() {
   return (

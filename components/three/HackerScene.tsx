@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@/components/three/usePrefersReducedMotion";
 
 const BLACK = "#000000";
-const GREEN = "#00ff41";
+const GREEN = "#009e2a";
 
 // Retro knobs: tweak these two to change the look.
 const FPS = 30;

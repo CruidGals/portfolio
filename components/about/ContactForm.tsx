@@ -11,7 +11,7 @@ type FormStatus =
   | { state: "error"; message: string };
 
 const fieldClass =
-  "w-full rounded-md border border-[var(--green)] bg-[var(--black)] px-3 py-2.5 text-sm text-[var(--green)] outline-none transition-colors placeholder:text-[var(--green)] focus:border-[var(--green)]";
+  "w-full border border-[var(--green)] bg-[var(--black)] px-3 py-2.5 text-sm text-[var(--green)] outline-none transition-colors placeholder:text-[var(--green)] focus:border-[var(--green)]";
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>({ state: "idle" });
@@ -114,7 +114,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-md border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
+          className="inline-flex items-center gap-2 border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
         >
           <Pixelated className="h-4 w-4">
             <Send />

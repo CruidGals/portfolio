@@ -185,7 +185,7 @@ export const DesktopWindow = memo(function DesktopWindow({
         </span>
         <button
           type="button"
-          className="chrome-close window-close -mr-1 rounded-sm p-1 focus-visible:outline-none"
+          className="chrome-close window-close -mr-1 p-1 focus-visible:outline-none"
           aria-label={`Close ${app.name} window`}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => closeWindow(app.id)}

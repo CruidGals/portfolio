@@ -79,7 +79,7 @@ export function SkillLogo({ name }: { name: string }) {
   const icon = simpleIcons[name];
   if (!icon) {
     return (
-      <span className="grid h-8 w-8 place-items-center rounded border border-[var(--green)] text-xs text-[var(--green)]">
+      <span className="grid h-8 w-8 place-items-center border border-[var(--green)] text-xs text-[var(--green)]">
         {name.slice(0, 1)}
       </span>
     );

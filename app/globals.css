@@ -2,7 +2,7 @@
 
 :root {
   --black: #000000;
-  --green: #00ff41;
+  --green: #009e2a;
   color-scheme: dark;
 }
 
@@ -35,7 +35,7 @@ body {
   color: var(--green);
   font-family: var(--font-terminal), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* VT323 is small for its size, so scale every text size up to match. */
-  font-size-adjust: 0.58;
+  font-size-adjust: 0.52;
   /* It only has one weight; faux bold would smear the pixel shapes. */
   font-synthesis: none;
   /* Its narrow characters clump together without extra room. */
@@ -72,7 +72,6 @@ body {
 .panel {
   background: var(--black);
   border: 1px solid var(--green);
-  border-radius: 14px;
 }
 
 .desktop-shell {
@@ -103,7 +102,6 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: 4px;
   background: var(--black);
   color: var(--green);
   cursor: pointer;
@@ -212,7 +210,6 @@ body {
     width: 100dvw !important;
     height: 100dvh !important;
     border: 0;
-    border-radius: 0;
     opacity: 1;
     transform: none !important;
     touch-action: pan-y;

@@ -32,7 +32,7 @@ export function LockSessionButton() {
         void lockSession();
       }}
       disabled={locking}
-      className="inline-flex items-center gap-2 rounded-md border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
+      className="inline-flex items-center gap-2 border border-[var(--green)] bg-[var(--black)] px-4 py-2.5 text-sm text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-[var(--black)] disabled:cursor-wait"
     >
       <Pixelated className="h-4 w-4">
         <Lock />

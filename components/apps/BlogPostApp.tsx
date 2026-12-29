@@ -23,7 +23,7 @@ export function BlogPostApp({ slug }: { slug: string }) {
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
         {!post.published ? (
-          <span className="rounded border border-[var(--green)] px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--green)]">
+          <span className="border border-[var(--green)] px-2 py-0.5 text-[10px] uppercase tracking-widest text-[var(--green)]">
             draft
           </span>
         ) : null}

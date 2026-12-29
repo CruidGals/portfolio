@@ -73,7 +73,7 @@ export function DevApp() {
               : "failed to read form-response."}
           </p>
         ) : result && result.messages.length === 0 ? (
-          <div className="rounded-lg border border-[var(--green)] bg-[var(--black)] p-5 text-sm leading-7">
+          <div className="border border-[var(--green)] bg-[var(--black)] p-5 text-sm leading-7">
             <p className="text-[var(--green)]">
               $ select * from form-response
             </p>
@@ -84,7 +84,7 @@ export function DevApp() {
             {result?.messages.map((entry) => (
               <article
                 key={entry.id}
-                className="overflow-hidden rounded-lg border border-[var(--green)] bg-[var(--black)]"
+                className="overflow-hidden border border-[var(--green)] bg-[var(--black)]"
               >
                 <TerminalChrome className="text-[10px] text-[var(--green)] sm:text-xs">
                   {messageFileName(entry.id)}
