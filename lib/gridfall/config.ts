@@ -40,11 +40,16 @@ export const PRESS = 0.3;
 /** How high a ramp's lip is, and how steeply the ball leaves it. */
 export const RAMP = { height: 1.5, rise: 0.23 };
 
+/** The lap insane obstacles start in, the lap they double, and their worth. */
+export const INSANE = { from: 4, doubleFrom: 7, points: 3 };
+
 /** How far past the ball the course is always built. */
 export const BUILD_AHEAD = 450;
 /** A ball this far below the next stretch of track has fallen off. */
 export const FALL_DEPTH = 4;
 
+/** A press hangs this high, and slams down once per `seconds`. */
+export const PRESS_DROP = { lift: 5.5, seconds: 2.4 };
 /** A shutter's gap swings this far each way, once per `seconds`. */
 export const SWEEP = { reach: 3.2, seconds: 4 };
 /** Packets run up the track at this speed, rising and sinking at the ends. */

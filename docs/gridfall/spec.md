@@ -120,7 +120,7 @@ side, between two cabinets.
 | Pins | 1 | Three rows of diamond posts. Go through the middle, then either side, then the middle |
 | Fork | 1 | The track splits into two narrow lanes with nothing between, and one is blocked. Twice |
 | Stack | 1 | Four narrower platforms stepping down, each shifted to the other side |
-| Trace | 1 | A narrow path that zigzags |
+| Trace | 1 | A path that zigzags, 7 wide, with softened corners |
 | Ripple | 1 | Four waves that throw the ball in the air, with posts in the hollows |
 | Bank | 2 | Three sweeping turns that lean inwards, each dropping on to the next |
 | Conduit | 3 | A closed tunnel with low bars across alternate sides |
@@ -130,6 +130,22 @@ side, between two cabinets.
 | Shutter | 3 | Two walls across the whole track, each with a gap swinging from side to side every 4 s |
 | Packets | 4 | Three lanes of blocks running up the track towards the ball |
 
+Trace and bank get gentler and longer as the pace rises. They never ask the ball
+to go sideways faster than about 7 units/s, and each leg takes about 1.1 s at any
+pace. With a fixed angle, the corners became impossible within a few laps.
+
+**Insane obstacles** end every lap from lap 4, and come two to a lap from lap 7.
+Each is worth 3 points, and `!! INSANE !!` shows as it begins. They are dealt from
+their own shuffled pile.
+
+| Obstacle | What it is |
+| --- | --- |
+| Crosstalk | The trace, with a deadly block sliding across each leg |
+| Clock | Five shutters in quick succession, their gaps swinging out of step |
+| Press | Five pairs of blocks slamming down on alternate sides. One side is always open |
+| Drift | Five platforms that slide from side to side, with gaps to hop |
+| Firewall | Three deadly walls across the whole track, each with one narrow ramp over it, on alternate sides |
+
 ### 4.7 Checking that it is fair
 
 A test bot that looks 2.4 s ahead played each obstacle alone, three in a row, at
@@ -137,14 +153,21 @@ paces of 41, 63, 85, 118 and 151 units/s, six times each. Every obstacle was
 beaten at least 4 times in 6 at every pace, and most every time. In full runs the
 bot usually lasts past 100 s, at about these paces:
 
+That bot reacts at once, so it misses sections that are too quick for a person. A
+second one aims for the middle of the track and reacts 0.2 s late. It clears
+trace, bank and stack 20 times in 20 at every pace from lap 1 to 11.
+
+The insane obstacles were played by a bot that plans ahead, reacts 0.2 s late and
+changes its mind about 6 times a second, 12 times each at laps 4, 6 and 9. It beat
+each of them at least 9 times in 12.
+
 | Uplink | Time | Pace after it |
 | --- | --- | --- |
 | Opening | 4 s | 38 |
-| 1 | 14 s | 47 |
-| 2 | 34 s | 59 |
-| 3 | 56 s | 72 |
-| 4 | 80 s | 85 |
-| 5 | 100 s | 97 |
+| 1 | 17 s | 48 |
+| 2 | 37 s | 60 |
+| 3 | 60 s | 73 |
+| 4 | 90 s | 87 |
 
 ## 5. The experience
 

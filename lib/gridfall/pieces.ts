@@ -236,8 +236,7 @@ function frame(): Face[] {
   ];
 }
 
-/** How far slanted track moves sideways over one piece. */
-export const SLANT = { trace: 2.4, bank: 1.6 };
+const TRACE_WIDTH = 7;
 /** One wave of rippling track, in pieces. */
 export const WAVE = 3;
 
@@ -282,16 +281,16 @@ function ripple(): Face[] {
   });
 }
 
-/** Full-width track that curves up to a lip, and throws the ball off it. */
-function ramp(): Face[] {
+/** Track that curves up to a lip, and throws the ball off it. */
+function ramp(width: number): Face[] {
   const parts = 6;
-  const half = TRACK / 2;
+  const half = width / 2;
   const at = (i: number) =>
     [(DECK * i) / parts, RAMP.height * (i / parts) ** 2] as const;
   return Array.from({ length: parts }, (_, i) => {
     const [s0, h0] = at(i);
     const [s1, h1] = at(i + 1);
-    const side = face([
+    const top = face([
       [-half, h0, s0],
       [-half, h1, s1],
       [half, h1, s1],
@@ -299,11 +298,16 @@ function ramp(): Face[] {
     ]);
     // Rails that close in on the lip, so a ramp stands out from a wave.
     const marks = [-1, 1].map((edge): Mark => [
-      [edge * (4.5 - i * 0.5), h0, s0],
-      [edge * (4 - i * 0.5), h1, s1],
+      [edge * half * (0.75 - i / 12), h0, s0],
+      [edge * half * (0.75 - (i + 1) / 12), h1, s1],
     ]);
-    return { ...side, marks };
-  });
+    // Closed sides, so the ball cannot slip in underneath.
+    const sides = [-half, half].map((x) => {
+      const points: Point[] = [[x, h1, s1], [x, 0, s1], [x, 0, s0]];
+      return face(i === 0 ? points : [...points, [x, h0, s0]]);
+    });
+    return [{ ...top, marks }, ...sides];
+  }).flat();
 }
 
 /** The walls and roof of a tunnel that stands on a full piece of track. */
@@ -339,12 +343,15 @@ export const SHAPES = {
   lane: shape(flat(4, [[[-2, 0, DECK / 2], [2, 0, DECK / 2]]])),
   valley: shape(track(VALLEY, across(VALLEY))),
   ridge: shape(track(RIDGE, across(RIDGE))),
-  traceLeft: shape(slanted(5, -SLANT.trace)),
-  traceRight: shape(slanted(5, SLANT.trace)),
-  bankLeft: shape(slanted(10, -SLANT.bank, -1.8, 0)),
-  bankRight: shape(slanted(10, SLANT.bank, 0, -1.8)),
+  trace: shape(slanted(TRACE_WIDTH, 0)),
+  bank: shape(slanted(10, 0)),
   ripple: shape(ripple()),
-  ramp: shape(ramp()),
+  ramp: shape(ramp(TRACK)),
+  kicker: shape(ramp(5)),
+  firewall: shape(box([-TRACK / 2, TRACK / 2], [0, 2.2], [0, 1.5], DEADLY)),
+  slider: shape(box([-1.3, 1.3], [0, 2], [0, 2], DEADLY)),
+  pressLeft: shape(box([-TRACK / 2, -0.2], [0, 3.5], [0, 2.5], DEADLY)),
+  pressRight: shape(box([0.2, TRACK / 2], [0, 3.5], [0, 2.5], DEADLY)),
   pipe: shape(pipe()),
   ringA: shape(ring(0), true),
   ringB: shape(ring(0.25), true),
@@ -364,3 +371,20 @@ export const SHAPES = {
 } satisfies Record<string, Shape>;
 
 export type PieceKind = keyof typeof SHAPES;
+
+/**
+ * Zigzag track from sharp to gentle, by how far each piece moves sideways.
+ * Each is about 0.7 of the one before, so two steps on is half as sharp.
+ */
+export const TRACE_TURNS = [2, 1.4, 1, 0.7, 0.5, 0.35, 0.25].map((slant) => ({
+  slant,
+  left: shape(slanted(TRACE_WIDTH, -slant)),
+  right: shape(slanted(TRACE_WIDTH, slant)),
+}));
+
+/** Banked turns from sharp to gentle, leaning the way they go. */
+export const BANK_TURNS = [1.6, 1.1, 0.8, 0.55, 0.4].map((slant) => ({
+  slant,
+  left: shape(slanted(10, -slant, -1.8, 0)),
+  right: shape(slanted(10, slant, 0, -1.8)),
+}));

@@ -86,6 +86,8 @@ export class Gridfall {
   private owed = 0;
   private boostAt = Infinity;
   private speedUpAt = -Infinity;
+  private warned = 0;
+  private warnedAt = -Infinity;
 
   /** Given the wallpaper, the run starts from its view and its ball. */
   constructor(random: Random, reduced = false, wallpaper?: Wallpaper) {
@@ -103,6 +105,11 @@ export class Gridfall {
   /** True while the message about the last speed-up should show. */
   get speedingUp() {
     return this.run.time - this.speedUpAt < 1.6;
+  }
+
+  /** True as an insane obstacle begins. */
+  get warning() {
+    return this.run.time - this.warnedAt < 1.6;
   }
 
   /** Moves the game on by real time, in fixed physics steps. */
@@ -130,6 +137,10 @@ export class Gridfall {
         this.boostAt = run.time;
       }
       if (run.speedUps > speedUps) this.speedUpAt = run.time;
+      if (ball.s > run.course.warnings[this.warned]) {
+        this.warned += 1;
+        this.warnedAt = run.time;
+      }
     }
     if (run.ending) {
       this.owed = STEP;

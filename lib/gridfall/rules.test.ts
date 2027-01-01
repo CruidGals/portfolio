@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DECK, PACE, STEP, STREAM, SURGE, SWEEP } from "./config.ts";
+import { DECK, INSANE, PACE, PRESS_DROP, STEP, STREAM, SURGE, SWEEP } from "./config.ts";
 import { Course, movePiece, seeded, type Piece } from "./course.ts";
 import { newBall, Physics } from "./physics.ts";
 import { SHAPES, type PieceKind } from "./pieces.ts";
@@ -27,10 +27,18 @@ function laps(seed: number, count: number) {
   });
 }
 
-test("laps grow to five obstacles, then an uplink", () => {
+const INSANE_NAMES = ["crosstalk", "clock", "press", "drift", "firewall"];
+
+test("laps grow to five obstacles, then insane ones, then an uplink", () => {
   for (let seed = 0; seed < 500; seed += 1) {
     laps(seed, 7).forEach((lap, i) => {
-      assert.equal(lap.length, Math.min(i + 2, 5) + 1);
+      const insane =
+        i + 1 < INSANE.from ? 0 : i + 1 < INSANE.doubleFrom ? 1 : 2;
+      assert.equal(lap.length, Math.min(i + 2, 5) + insane + 1);
+      const hard = lap.map((section) => INSANE_NAMES.includes(section));
+      assert.equal(hard.filter(Boolean).length, insane);
+      // They come last, just before the uplink.
+      assert.ok(hard.slice(lap.length - 1 - insane, -1).every(Boolean));
       assert.equal(lap.indexOf("uplink"), lap.length - 1);
     });
   }
@@ -49,17 +57,24 @@ test("obstacles wait for their lap, and never come twice in a row", () => {
     played.forEach((section, i) => assert.notEqual(section, played[i - 1]));
     played.forEach((section) => seen.add(section));
   }
-  assert.equal(seen.size, 12);
+  assert.equal(seen.size, 12 + INSANE_NAMES.length);
 });
 
-test("every section scores once, and each lap speeds up once", () => {
+test("every section scores, insane ones more, and each lap speeds up once", () => {
   for (let seed = 0; seed < 500; seed += 1) {
     const course = new Course(seeded(seed));
     for (let k = 0; k < 5; k += 1) course.addLap();
-    assert.equal(course.gates.length, course.sections.length);
+    const { sections } = course;
+    const insane = sections.filter((name) => INSANE_NAMES.includes(name));
+    assert.equal(insane.length, 2);
+    assert.equal(course.warnings.length, insane.length);
+    assert.equal(
+      course.gates.length,
+      sections.length + insane.length * (INSANE.points - 1),
+    );
     assert.equal(course.speedUps.length, 6);
     for (const list of [course.gates, course.speedUps]) {
-      list.forEach((s, i) => assert.ok(i === 0 || s > list[i - 1]));
+      list.forEach((s, i) => assert.ok(i === 0 || s >= list[i - 1]));
     }
     course.levels.forEach(({ s, h }, i) => {
       if (i === 0) return;
@@ -86,7 +101,7 @@ test("the bitmap always has a tile to roll on to", () => {
 test("shutters swing and packets run back up the track", () => {
   const home: Piece = {
     ...placed("shutter", 5, 0, 100),
-    motion: { path: "sweep", phase: 0 },
+    motion: { path: "sweep", phase: 0, ...SWEEP },
   };
   const piece = { ...home };
   movePiece(piece, home, SWEEP.seconds / 4 / STEP);
@@ -105,6 +120,21 @@ test("shutters swing and packets run back up the track", () => {
   movePiece(packet, start, 5 / STEP);
   close(packet.s, 220 - 5 * STREAM.speed, 1e-9);
   close(packet.h, 0, 1e-9);
+});
+
+test("one side of a press is always open", () => {
+  const make = (phase: number): Piece => ({
+    ...placed("pressLeft", 0, 0, 0),
+    motion: { path: "press", phase },
+  });
+  const [left, right] = [make(0), make(0.5)];
+  const [a, b] = [{ ...left }, { ...right }];
+  for (let step = 0; step < PRESS_DROP.seconds / STEP; step += 1) {
+    movePiece(a, left, step);
+    movePiece(b, right, step);
+    assert.ok(Math.max(a.h, b.h) > 2);
+    assert.ok(Math.min(a.h, b.h) >= 0);
+  }
 });
 
 test("the ball settles at the pace, which climbs and jumps at each uplink", () => {
@@ -178,6 +208,30 @@ test("a ramp throws the ball over its gap and on to the landing", () => {
       assert.ok(landed > landing.s, `lap ${lap} fell short`);
       assert.ok(highest > 2.5);
       close(ball.h, landing.h + 0.5, 0.01);
+    }
+  }
+});
+
+test("winding tracks get gentler as the pace rises, and never break", () => {
+  for (const section of ["trace", "bank"] as const) {
+    for (let lap = 1; lap <= 12; lap += 1) {
+      const course = new Course(seeded(lap));
+      for (let k = 0; k < lap; k += 1) course.addLap();
+      const from = course.pieces.length;
+      course.add(section);
+      const pace = PACE.first + lap * PACE.perSpeedUp * 1.5;
+      const pieces = course.pieces
+        .slice(from)
+        .filter(({ kind }) => kind === section);
+      assert.ok(pieces.length >= 9);
+      pieces.forEach(({ shape, x, s }, i) => {
+        const [start, end] = shape.faces[0].points;
+        const drift = ((end[0] - start[0]) / DECK) * pace;
+        assert.ok(Math.abs(drift) < 7, `${section} drifts ${drift}`);
+        const next = pieces[i + 1];
+        if (!next || next.s - s > DECK + 1e-6) return;
+        close(next.x + next.shape.faces[0].points[0][0], x + end[0], 1e-9);
+      });
     }
   }
 });

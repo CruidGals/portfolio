@@ -3,16 +3,19 @@ import {
   DECK,
   GRAVITY,
   HALF_SQRT2,
+  INSANE,
   PACE,
   PRESS,
+  PRESS_DROP,
   RAMP,
   STEP,
   STREAM,
   SWEEP,
 } from "./config.ts";
 import {
+  BANK_TURNS,
   SHAPES,
-  SLANT,
+  TRACE_TURNS,
   WAVE,
   type PieceKind,
   type Shape,
@@ -33,7 +36,8 @@ export function seeded(seed: number): Random {
 
 /** How a piece moves. `phase` is where in its cycle it starts, 0 to 1. */
 type Motion =
-  | { path: "sweep"; phase: number }
+  | { path: "sweep"; phase: number; reach: number; seconds: number }
+  | { path: "press"; phase: number }
   | { path: "stream"; phase: number; length: number };
 
 export type Piece = {
@@ -62,12 +66,28 @@ const OBSTACLES = {
 } as const;
 
 export type Obstacle = keyof typeof OBSTACLES;
-type Section = Obstacle | "uplink";
+
+/** The hardest sections. Each ends its lap, and is worth more. */
+const INSANE_OBSTACLES = [
+  "crosstalk",
+  "clock",
+  "press",
+  "drift",
+  "firewall",
+] as const;
+type Insane = (typeof INSANE_OBSTACLES)[number];
+type Section = Obstacle | Insane | "uplink";
+
 
 const MOST_PER_LAP = 5;
 const MOST_DECKS = 6;
 const LANE_OFFSET = 4.5;
 const TILE = 4;
+/** The fastest winding track may go sideways, and the seconds per leg. */
+const TURN_DRIFT = 6;
+const LEG_SECONDS = 1.1;
+
+type Turn = (typeof TRACE_TURNS)[number];
 const RINGS = ["ringA", "ringB", "ringC", "ringD"] as const;
 
 /** Moves a piece to where it should be on a given physics step. */
@@ -76,8 +96,16 @@ export function movePiece(piece: Piece, home: Piece, step: number) {
   if (!motion) return;
   const time = step * STEP;
   if (motion.path === "sweep") {
-    const turn = time / SWEEP.seconds + motion.phase;
-    piece.x = home.x + SWEEP.reach * Math.sin(2 * Math.PI * turn);
+    const turn = time / motion.seconds + motion.phase;
+    piece.x = home.x + motion.reach * Math.sin(2 * Math.PI * turn);
+    return;
+  }
+  if (motion.path === "press") {
+    const turn = time / PRESS_DROP.seconds + motion.phase;
+    // Clipped, so it waits at the top and the bottom and moves fast between.
+    const wave = 1.8 * Math.sin(2 * Math.PI * turn);
+    const share = (1 + Math.min(1, Math.max(-1, wave))) / 2;
+    piece.h = home.h + PRESS_DROP.lift * share;
     return;
   }
   const along =
@@ -94,6 +122,8 @@ export class Course {
   /** Distances down the track that score a point, in order. */
   readonly gates: number[] = [];
   readonly speedUps: number[] = [];
+  /** Where each insane obstacle starts, so the player can be warned. */
+  readonly warnings: number[] = [];
   /** The sections placed so far, in order. */
   readonly sections: Section[] = [];
   /** Where each stretch of track starts, and how high it is. */
@@ -104,6 +134,7 @@ export class Course {
   private lap = 0;
   /** Obstacles still to be dealt before the pile is shuffled again. */
   private pile: Obstacle[] = [];
+  private insanePile: Insane[] = [];
 
   constructor(random: Random) {
     this.random = random;
@@ -119,14 +150,20 @@ export class Course {
     this.lap += 1;
     const count = Math.min(this.lap + 1, MOST_PER_LAP);
     for (let i = 0; i < count; i += 1) this.add(this.deal());
+    const insane =
+      this.lap < INSANE.from ? 0 : this.lap < INSANE.doubleFrom ? 1 : 2;
+    for (let i = 0; i < insane; i += 1) this.add(this.dealInsane());
     this.add("uplink");
   }
 
   /** Adds one section. Laps do this; tests use it to pick the obstacle. */
   add(section: Section) {
     this.sections.push(section);
+    const insane = (INSANE_OBSTACLES as readonly string[]).includes(section);
+    if (insane) this.warnings.push(this.cursor.s);
     this[section]();
-    this.gates.push(this.cursor.s);
+    const points = insane ? INSANE.points : 1;
+    for (let i = 0; i < points; i += 1) this.gates.push(this.cursor.s);
   }
 
   /** Pieces between moves, which gives time to react as the ball speeds up. */
@@ -134,19 +171,46 @@ export class Course {
     return Math.min(Math.max(1, this.lap) + 2, MOST_DECKS);
   }
 
+  /**
+   * The pace to expect in this lap. Each lap adds its uplink, and about half
+   * as much again for the time it takes.
+   */
+  private get pace() {
+    return PACE.first + Math.max(1, this.lap) * PACE.perSpeedUp * 1.5;
+  }
+
   private deal(): Obstacle {
     const last = this.sections.at(-1) === "uplink" ? -2 : -1;
     if (this.pile.length === 0) {
       const names = Object.keys(OBSTACLES) as Obstacle[];
-      this.pile = names.filter((name) => OBSTACLES[name] <= this.lap);
-      for (let i = this.pile.length - 1; i > 0; i -= 1) {
-        const other = Math.floor(this.random() * (i + 1));
-        [this.pile[i], this.pile[other]] = [this.pile[other], this.pile[i]];
-      }
+      this.pile = this.shuffled(
+        names.filter((name) => OBSTACLES[name] <= this.lap),
+      );
       // A fresh pile must not start with the obstacle just played.
       if (this.pile.at(-1) === this.sections.at(last)) this.pile.reverse();
     }
     return this.pile.pop() as Obstacle;
+  }
+
+  private dealInsane(): Insane {
+    if (this.insanePile.length === 0) {
+      this.insanePile = this.shuffled(INSANE_OBSTACLES);
+    }
+    return this.insanePile.pop() as Insane;
+  }
+
+  private shuffled<T>(items: readonly T[]): T[] {
+    const pile = [...items];
+    for (let i = pile.length - 1; i > 0; i -= 1) {
+      const other = Math.floor(this.random() * (i + 1));
+      [pile[i], pile[other]] = [pile[other], pile[i]];
+    }
+    return pile;
+  }
+
+  /** How many pieces the ball crosses in this long. */
+  private decksIn(seconds: number) {
+    return Math.max(2, Math.round((this.pace * seconds) / DECK));
   }
 
   private between(low: number, high: number) {
@@ -157,11 +221,17 @@ export class Course {
     return this.random() < 0.5 ? -1 : 1;
   }
 
-  private place(kind: PieceKind, x = 0, s = 0, motion: Motion | null = null) {
+  private place(
+    kind: PieceKind,
+    x = 0,
+    s = 0,
+    motion: Motion | null = null,
+    shape: Shape = SHAPES[kind],
+  ) {
     const { cursor } = this;
     this.pieces.push({
       kind,
-      shape: SHAPES[kind],
+      shape,
       x: cursor.x + x,
       h: cursor.h,
       s: cursor.s + s,
@@ -170,9 +240,14 @@ export class Course {
   }
 
   /** Lays pieces end to end, in one or more lanes, and moves past them. */
-  private lay(count: number, kind: PieceKind = "deck", lanes = [0]) {
+  private lay(
+    count: number,
+    kind: PieceKind = "deck",
+    lanes = [0],
+    motion: Motion | null = null,
+  ) {
     for (let i = 0; i < count; i += 1) {
-      for (const x of lanes) this.place(kind, x);
+      for (const x of lanes) this.place(kind, x, 0, motion);
       this.cursor.s += DECK;
     }
   }
@@ -185,19 +260,23 @@ export class Course {
     this.levels.push({ s: this.cursor.s, h: this.cursor.h });
   }
 
+  /** How far the ball flies off a ramp at this lap's pace. */
+  private flight(drop: number) {
+    const { pace } = this;
+    const up = pace * RAMP.rise;
+    const pull = GRAVITY * HALF_SQRT2 + PRESS * pace;
+    const air =
+      (up + Math.sqrt(up * up + 2 * pull * (drop + RAMP.height))) / pull;
+    return pace * air;
+  }
+
   /**
    * A ramp, a gap to fly over, and clear track to land on. All of it is sized
    * by how far the ball should fly at the pace expected by this lap.
    */
   private launch() {
     const drop = 3;
-    // Each lap adds its uplink, and about as much again for the time it takes.
-    const pace = PACE.first + Math.max(1, this.lap) * PACE.perSpeedUp * 1.5;
-    const up = pace * RAMP.rise;
-    const pull = GRAVITY * HALF_SQRT2 + PRESS * pace;
-    const air =
-      (up + Math.sqrt(up * up + 2 * pull * (drop + RAMP.height))) / pull;
-    const flight = pace * air;
+    const flight = this.flight(drop);
     const gap = flight * 0.4;
     this.place("ramp");
     this.cursor.s += DECK;
@@ -260,26 +339,127 @@ export class Course {
     this.launch();
   }
 
-  /** A narrow path that zigzags, like a trace across a circuit board. */
+  /**
+   * A path that zigzags, like a trace across a circuit board. The faster the
+   * ball, the longer and gentler each leg, so there is always time to turn.
+   */
   private trace() {
+    this.wind(false);
+  }
+
+  /** Insane: the zigzag, with a block sliding across each leg. */
+  private crosstalk() {
+    this.wind(true);
+  }
+
+  /** Insane: walls in quick succession, their gaps swinging out of step. */
+  private clock() {
+    this.begin();
+    this.lay(this.decksIn(0.8));
+    let phase = this.random();
+    const step = this.side() * 0.2;
+    for (let i = 0; i < 5; i += 1) {
+      this.place("shutter", 0, 0, { path: "sweep", phase, ...SWEEP });
+      this.lay(this.decksIn(0.7));
+      phase += step;
+    }
+  }
+
+  /** Insane: blocks that slam down on one side, then the other. */
+  private press() {
+    this.begin();
+    this.lay(this.decksIn(0.8));
+    for (let i = 0; i < 5; i += 1) {
+      const phase = this.random();
+      this.place("frame");
+      this.place("pressLeft", 0, 0, { path: "press", phase });
+      this.place("pressRight", 0, 0, { path: "press", phase: phase + 0.5 });
+      this.lay(this.decksIn(0.75));
+    }
+  }
+
+  /** Insane: platforms that slide from side to side, with gaps to hop. */
+  private drift() {
+    this.begin();
+    this.lay(this.decksIn(0.6));
+    let phase = this.random();
+    for (let i = 0; i < 5; i += 1) {
+      this.jump(0, 2, this.pace * 0.15);
+      this.lay(this.decksIn(0.8), "pad", [0], {
+        path: "sweep",
+        phase,
+        reach: 2.6,
+        seconds: 4.5,
+      });
+      phase += 0.3;
+    }
+    this.jump(0, 2, this.pace * 0.15);
+    this.lay(2);
+  }
+
+  /** Insane: a wall right across the track, and a narrow ramp over it. */
+  private firewall() {
+    this.begin();
+    let side = this.side();
+    this.lay(this.decksIn(0.9));
+    for (let i = 0; i < 3; i += 1) {
+      this.place("kicker", side * 3.4);
+      this.place("firewall", 0, DECK + 6);
+      // Time to land, then to cross to the other side.
+      const clear = this.flight(0) * 1.1 + this.pace * 0.9;
+      this.lay(1 + Math.ceil(clear / DECK));
+      side = -side;
+    }
+  }
+
+  private wind(blocked: boolean) {
     this.begin();
     this.lay(this.room - 1);
+    // Corners use track half as sharp, which is two steps further on.
+    const level = this.sharpest(TRACE_TURNS.slice(0, -2));
+    const bend = TRACE_TURNS[level + 2];
+    const straight = Math.max(1, this.legLength - 2);
     let side = this.side();
-    for (let leg = 0; leg < 5; leg += 1) {
-      // The first and last legs are half as long, so it weaves evenly.
-      const long = leg % 4 === 0 ? 1 : 2;
-      this.slant(long * Math.ceil(this.room / 3), side, "trace");
+    this.lay(1, "trace");
+    for (let leg = 0; leg < 4; leg += 1) {
+      this.turn("trace", bend, side);
+      for (let i = 0; i < straight; i += 1) {
+        if (blocked && i === straight >> 1) {
+          this.place("slider", 0, 0, {
+            path: "sweep",
+            phase: this.random(),
+            reach: 2.2,
+            seconds: 2.6,
+          });
+        }
+        this.turn("trace", TRACE_TURNS[level], side);
+      }
+      this.turn("trace", bend, side);
+      // A level piece between legs, so no corner flips straight over.
+      this.lay(1, "trace");
       side = -side;
     }
     this.lay(1);
   }
 
-  /** Lays slanted track, following it sideways. */
-  private slant(count: number, side: number, kind: "trace" | "bank") {
-    for (let i = 0; i < count; i += 1) {
-      this.lay(1, `${kind}${side < 0 ? "Left" : "Right"}`);
-      this.cursor.x += side * SLANT[kind];
-    }
+  /** The sharpest turn that is not too sharp for this lap's pace. */
+  private sharpest(turns: readonly { slant: number }[]) {
+    const fits = turns.findIndex(
+      ({ slant }) => (slant / DECK) * this.pace <= TURN_DRIFT,
+    );
+    return fits < 0 ? turns.length - 1 : fits;
+  }
+
+  /** Pieces in one leg of a winding track, so each takes the same time. */
+  private get legLength() {
+    return Math.max(3, Math.round((this.pace * LEG_SECONDS) / DECK));
+  }
+
+  /** Lays one piece of winding track, following it sideways. */
+  private turn(kind: "trace" | "bank", turn: Turn, side: number) {
+    this.place(kind, 0, 0, null, side < 0 ? turn.left : turn.right);
+    this.cursor.s += DECK;
+    this.cursor.x += side * turn.slant;
   }
 
   /** Waves that throw the ball in the air, with posts in the hollows. */
@@ -300,10 +480,12 @@ export class Course {
   private bank() {
     this.begin();
     this.lay(1);
+    const bend = BANK_TURNS[this.sharpest(BANK_TURNS)];
+    const count = this.legLength;
     let side = this.side();
     for (let turn = 0; turn < 3; turn += 1) {
       this.jump(0, 2.2, 5);
-      this.slant(this.room, side, "bank");
+      for (let i = 0; i < count; i += 1) this.turn("bank", bend, side);
       side = -side;
     }
     this.jump(0, 2.2, 5);
@@ -381,7 +563,11 @@ export class Course {
     this.begin();
     for (let i = 0; i < 2; i += 1) {
       this.lay(this.room);
-      this.place("shutter", 0, 0, { path: "sweep", phase: this.random() });
+      this.place("shutter", 0, 0, {
+        path: "sweep",
+        phase: this.random(),
+        ...SWEEP,
+      });
     }
     this.lay(1);
   }

@@ -132,14 +132,15 @@ export class Session {
   }
 
   private report() {
-    const { run, speedingUp } = this.game;
+    const { run, speedingUp, warning } = this.game;
     // The steering hint has the space to itself until there is a score.
     const showScore = run.score > 0 || run.time >= HELP_SECONDS;
     if (showScore && run.score !== this.shownScore) {
       this.shownScore = run.score;
       this.view.score(String(run.score));
     }
-    if (speedingUp) this.message("SPEED UP");
+    if (warning) this.message("!! INSANE !!");
+    else if (speedingUp) this.message("SPEED UP");
     else if (run.time < HELP_SECONDS) this.message(this.view.touch ? TOUCH_HELP : KEY_HELP);
     else this.message("");
   }
