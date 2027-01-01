@@ -342,11 +342,32 @@ body {
 
 .game-message {
   position: absolute;
-  inset: calc(7.5rem + env(safe-area-inset-top)) 0 auto;
+  /* Right under the score, clear of the track ahead. */
+  inset: calc(4rem + env(safe-area-inset-top)) 0 auto;
   width: fit-content;
   margin-inline: auto;
   background: var(--black);
   font-size: 1.25rem;
+}
+
+@media (max-width: 767px), (max-height: 500px) {
+  .game-score {
+    top: calc(0.5rem + env(safe-area-inset-top));
+    font-size: 2rem;
+  }
+
+  .game-message {
+    /* Just below the quit button, which it would touch on narrow screens. */
+    top: calc(4rem + env(safe-area-inset-top));
+    font-size: 1rem;
+  }
+}
+
+/* Phones on their side have the width to spare, but not the height. */
+@media (max-height: 500px) {
+  .game-message {
+    top: calc(2.5rem + env(safe-area-inset-top));
+  }
 }
 
 .game-quit {
