@@ -1,4 +1,4 @@
-import { DECK, FRICTION, TRACK } from "./config.ts";
+import { DECK, FRICTION, RAMP, TRACK } from "./config.ts";
 
 type Point = readonly [x: number, h: number, s: number];
 
@@ -29,6 +29,8 @@ export type Shape = {
   drawn: DrawnFace[];
   min: Point;
   max: Point;
+  /** Only for show: the ball passes straight through. */
+  scenery: boolean;
 };
 
 function subtract(a: Point, b: Point): Point {
@@ -62,7 +64,7 @@ function face(
   return { points, normal, outward, deadly, friction };
 }
 
-function shape(faces: Face[]): Shape {
+function shape(faces: Face[], scenery = false): Shape {
   const all = faces.flatMap((side) => side.points);
   const bound = (pick: (...values: number[]) => number): Point => [
     pick(...all.map((point) => point[0])),
@@ -77,7 +79,7 @@ function shape(faces: Face[]): Shape {
       ([from, to]) => [away(from), away(to)] as const,
     ),
   }));
-  return { faces, drawn, min: bound(Math.min), max: bound(Math.max) };
+  return { faces, drawn, min: bound(Math.min), max: bound(Math.max), scenery };
 }
 
 /** Points every side of a box outward, so hidden ones need not be drawn. */
@@ -234,6 +236,100 @@ function frame(): Face[] {
   ];
 }
 
+/** How far slanted track moves sideways over one piece. */
+export const SLANT = { trace: 2.4, bank: 1.6 };
+/** One wave of rippling track, in pieces. */
+export const WAVE = 3;
+
+/** Track that runs at an angle. Its edges can sit at different heights. */
+function slanted(width: number, shift: number, left = 0, right = 0): Face[] {
+  const half = width / 2;
+  const near: Point[] = [[-half, left, 0], [half, right, 0]];
+  const far: Point[] = [[-half + shift, left, DECK], [half + shift, right, DECK]];
+  const middle = (left + right) / 2;
+  return [
+    {
+      ...face([near[0], far[0], far[1], near[1]]),
+      // An arrowhead pointing the way the track goes.
+      marks: [-1, 1].map((side): Mark => [
+        [side * half * 0.5 + shift / 3, side < 0 ? (left + middle) / 2 : (right + middle) / 2, DECK / 3],
+        [shift / 2, middle, DECK / 2],
+      ]),
+    },
+    face([
+      near[0],
+      near[1],
+      [half, right - THICKNESS, 0],
+      [-half, left - THICKNESS, 0],
+    ]),
+  ];
+}
+
+/** Full-width track that rises and falls once. */
+function ripple(): Face[] {
+  const parts = 10;
+  const length = WAVE * DECK;
+  const half = TRACK / 2;
+  const at = (i: number) =>
+    [
+      (length * i) / parts,
+      0.8 * (1 - Math.cos((2 * Math.PI * i) / parts)),
+    ] as const;
+  return Array.from({ length: parts }, (_, i) => {
+    const [s0, h0] = at(i);
+    const [s1, h1] = at(i + 1);
+    return face([[-half, h0, s0], [-half, h1, s1], [half, h1, s1], [half, h0, s0]]);
+  });
+}
+
+/** Full-width track that curves up to a lip, and throws the ball off it. */
+function ramp(): Face[] {
+  const parts = 6;
+  const half = TRACK / 2;
+  const at = (i: number) =>
+    [(DECK * i) / parts, RAMP.height * (i / parts) ** 2] as const;
+  return Array.from({ length: parts }, (_, i) => {
+    const [s0, h0] = at(i);
+    const [s1, h1] = at(i + 1);
+    const side = face([
+      [-half, h0, s0],
+      [-half, h1, s1],
+      [half, h1, s1],
+      [half, h0, s0],
+    ]);
+    // Rails that close in on the lip, so a ramp stands out from a wave.
+    const marks = [-1, 1].map((edge): Mark => [
+      [edge * (4.5 - i * 0.5), h0, s0],
+      [edge * (4 - i * 0.5), h1, s1],
+    ]);
+    return { ...side, marks };
+  });
+}
+
+/** The walls and roof of a tunnel that stands on a full piece of track. */
+function pipe(): Face[] {
+  const half = TRACK / 2;
+  const profile = [
+    [-half, 0], [-half - 2.5, 3], [-half - 1, 7.5], [-3, 10],
+    [3, 10], [half + 1, 7.5], [half + 2.5, 3], [half, 0],
+  ] as const;
+  return profile.slice(1).map(([x1, h1], i) => {
+    const [x0, h0] = profile[i];
+    return face([[x0, h0, 0], [x0, h0, DECK], [x1, h1, DECK], [x1, h1, 0]]);
+  });
+}
+
+/** An eight-sided ring around the track, turned by a share of one side. */
+function ring(turn: number): Face[] {
+  const corner = (i: number, radius: number): Point => {
+    const angle = ((i + turn) * Math.PI) / 4;
+    return [radius * Math.sin(angle), 3 + radius * Math.cos(angle), 0];
+  };
+  return Array.from({ length: 8 }, (_, i) =>
+    face([corner(i, 9), corner(i + 1, 9), corner(i + 1, 10), corner(i, 10)]),
+  );
+}
+
 /** Every piece the course can use. Built once; placed pieces share them. */
 export const SHAPES = {
   shaft: shaft(),
@@ -243,6 +339,17 @@ export const SHAPES = {
   lane: shape(flat(4, [[[-2, 0, DECK / 2], [2, 0, DECK / 2]]])),
   valley: shape(track(VALLEY, across(VALLEY))),
   ridge: shape(track(RIDGE, across(RIDGE))),
+  traceLeft: shape(slanted(5, -SLANT.trace)),
+  traceRight: shape(slanted(5, SLANT.trace)),
+  bankLeft: shape(slanted(10, -SLANT.bank, -1.8, 0)),
+  bankRight: shape(slanted(10, SLANT.bank, 0, -1.8)),
+  ripple: shape(ripple()),
+  ramp: shape(ramp()),
+  pipe: shape(pipe()),
+  ringA: shape(ring(0), true),
+  ringB: shape(ring(0.25), true),
+  ringC: shape(ring(0.5), true),
+  ringD: shape(ring(0.75), true),
   pin: shape(prism([[0, -1.1], [1.1, 0], [0, 1.1], [-1.1, 0]], -1, 3, DEADLY)),
   plug: shape(box([-2, 2], [0, 2.4], [0, 1.5], DEADLY)),
   barLeft: shape(box([-TRACK / 2, 0.8], [-2.6, 0.8], [0, 1.5], DEADLY)),
@@ -252,7 +359,7 @@ export const SHAPES = {
     ...box([2.3, 14], [0, 3.2], [0, 1.2], DEADLY),
   ]),
   packet: shape(box([-1.4, 1.4], [0, 1.6], [0, 4], DEADLY)),
-  frame: shape(frame()),
+  frame: shape(frame(), true),
   cabinets: shape([...cabinet(-17, 9), ...cabinet(17, 15)]),
 } satisfies Record<string, Shape>;
 

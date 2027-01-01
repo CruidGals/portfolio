@@ -4,6 +4,7 @@ import {
   FALL_DEPTH,
   PACE,
   STEP,
+  SURGE,
 } from "./config.ts";
 import { Course, movePiece, type Piece, type Random } from "./course.ts";
 import { newBall, Physics } from "./physics.ts";
@@ -18,6 +19,8 @@ export class Run {
   readonly ball = newBall();
   /** The speed the ball is being pulled towards. 0 until it lands. */
   pace = 0;
+  /** What is left of the last uplink's burst of speed. */
+  surge = 0;
   readonly course: Course;
   /** The pieces still in play, moved to where they are at this step. */
   readonly pieces: Piece[] = [];
@@ -47,13 +50,23 @@ export class Run {
     const { ball, course, pieces, homes } = this;
     this.steps += 1;
 
-    if (this.pace === 0 && ball.s > 0) this.pace = PACE.first;
+    if (this.pace > 0) this.pace += PACE.perSecond * STEP;
+    else if (ball.s > 0) this.pace = PACE.first;
+    this.surge = Math.max(
+      0,
+      this.surge - (SURGE.speed / SURGE.seconds) * STEP,
+    );
 
     for (let i = 0; i < pieces.length; i += 1) {
       if (homes[i].motion) movePiece(pieces[i], homes[i], this.steps);
     }
 
-    const result = this.physics.step(ball, this.pace, steer, pieces);
+    const result = this.physics.step(
+      ball,
+      this.pace + this.surge,
+      steer,
+      pieces,
+    );
     if (result !== "ok") {
       this.ending = result;
       return;
@@ -81,7 +94,8 @@ export class Run {
 
   private speedUp() {
     this.speedUps += 1;
-    this.pace = Math.min(this.pace + PACE.perSpeedUp, PACE.most);
+    this.pace += PACE.perSpeedUp;
+    this.surge = SURGE.speed;
   }
 
   /** Keeps the track going well past the ball. */

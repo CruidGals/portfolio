@@ -23,14 +23,22 @@ export const MAX_PARTS = 32;
 
 export const FRICTION = 0.3;
 
-/** The speed the track pulls the ball towards. Each uplink raises it. */
-export const PACE = { first: 26, perSpeedUp: 6, most: 74 };
+/**
+ * The speed the track pulls the ball towards. It climbs every second, jumps at
+ * each uplink, and never stops rising.
+ */
+export const PACE = { first: 30, perSpeedUp: 7, perSecond: 0.25 };
+/** Extra speed just after an uplink, and the seconds it takes to fade. */
+export const SURGE = { speed: 16, seconds: 2 };
 /** How hard the ball is pulled to that speed, and the most it can be. */
 export const PULL = { rate: 1.5, most: 30 };
 /** Steering push, which grows with the pace, and how fast drifting fades. */
-export const STEER = { base: 20, perPace: 0.25, fade: 1.6 };
+export const STEER = { base: 17, perPace: 0.25, fade: 0.5 };
 /** Extra pull onto the track per unit of pace, so jumps stay short. */
 export const PRESS = 0.3;
+
+/** How high a ramp's lip is, and how steeply the ball leaves it. */
+export const RAMP = { height: 1.5, rise: 0.23 };
 
 /** How far past the ball the course is always built. */
 export const BUILD_AHEAD = 450;

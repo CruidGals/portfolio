@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DECK, PACE, STEP, STREAM, SWEEP } from "./config.ts";
+import { DECK, PACE, STEP, STREAM, SURGE, SWEEP } from "./config.ts";
 import { Course, movePiece, seeded, type Piece } from "./course.ts";
 import { newBall, Physics } from "./physics.ts";
 import { SHAPES, type PieceKind } from "./pieces.ts";
@@ -37,7 +37,7 @@ test("laps grow to five obstacles, then an uplink", () => {
 });
 
 test("obstacles wait for their lap, and never come twice in a row", () => {
-  const first = { bitmap: 2, trough: 2, crown: 3, shutter: 3, packets: 4 };
+  const first = { bitmap: 2, trough: 2, bank: 2, crown: 3, shutter: 3, conduit: 3, packets: 4 };
   const seen = new Set<string>();
   for (let seed = 0; seed < 500; seed += 1) {
     const all = laps(seed, 7);
@@ -49,7 +49,7 @@ test("obstacles wait for their lap, and never come twice in a row", () => {
     played.forEach((section, i) => assert.notEqual(section, played[i - 1]));
     played.forEach((section) => seen.add(section));
   }
-  assert.equal(seen.size, 8);
+  assert.equal(seen.size, 12);
 });
 
 test("every section scores once, and each lap speeds up once", () => {
@@ -107,7 +107,7 @@ test("shutters swing and packets run back up the track", () => {
   close(packet.h, 0, 1e-9);
 });
 
-test("the ball settles at the pace, and each uplink raises it", () => {
+test("the ball settles at the pace, which climbs and jumps at each uplink", () => {
   const pieces = Array.from({ length: 60 }, (_, i) =>
     placed("deck", 0, 0, i * DECK),
   );
@@ -118,9 +118,12 @@ test("the ball settles at the pace, and each uplink raises it", () => {
 
   const run = new Run(seeded(1));
   while (run.ball.s < 1) run.step(0);
-  assert.equal(run.pace, PACE.first);
+  close(run.pace, PACE.first, 0.1);
+  const landed = run.time;
   while (run.speedUps === 0) run.step(0);
-  assert.equal(run.pace, PACE.first + PACE.perSpeedUp);
+  const climbed = (run.time - landed) * PACE.perSecond;
+  close(run.pace, PACE.first + climbed + PACE.perSpeedUp, 0.05);
+  assert.equal(run.surge, SURGE.speed);
 });
 
 test("the ball crosses flush pieces without a bump", () => {
@@ -130,7 +133,7 @@ test("the ball crosses flush pieces without a bump", () => {
   const ball = { ...newBall(), x: 0, h: 0.5, s: 1, vs: 150 };
   const physics = new Physics();
   while (ball.s < 39 * DECK) {
-    assert.equal(physics.step(ball, PACE.most, 0, pieces), "ok");
+    assert.equal(physics.step(ball, 74, 0, pieces), "ok");
     close(ball.h, 0.5, 1e-6);
     assert.ok(ball.vh < 1e-6);
   }
@@ -147,10 +150,44 @@ test("the ball cannot pass through a wall at 300 units a second", () => {
     const physics = new Physics();
     let result = "ok";
     while (result === "ok" && ball.s < 2 * DECK) {
-      result = physics.step(ball, PACE.most, 0, pieces);
+      result = physics.step(ball, 74, 0, pieces);
     }
     assert.equal(result, "crash");
   }
+});
+
+test("a ramp throws the ball over its gap and on to the landing", () => {
+  for (const lap of [1, 2, 4, 7, 10]) {
+    for (const share of [0.85, 1, 1.1]) {
+      const course = new Course(seeded(lap));
+      for (let k = 0; k < lap; k += 1) course.addLap();
+      const at = course.pieces.findLastIndex(({ kind }) => kind === "ramp");
+      const pieces = course.pieces.slice(at);
+      const [ramp, landing] = pieces;
+      const pace = (PACE.first + lap * PACE.perSpeedUp * 1.5) * share;
+      const ball = { ...newBall(), x: ramp.x, h: ramp.h + 0.5, s: ramp.s };
+      ball.vs = pace;
+      const physics = new Physics();
+      let highest = -Infinity;
+      let landed = 0;
+      while (ball.s < course.cursor.s - 1) {
+        assert.equal(physics.step(ball, pace, 0, pieces), "ok");
+        highest = Math.max(highest, ball.h - ramp.h);
+        if (!landed && ball.h < landing.h + 0.51) landed = ball.s;
+      }
+      assert.ok(landed > landing.s, `lap ${lap} fell short`);
+      assert.ok(highest > 2.5);
+      close(ball.h, landing.h + 0.5, 0.01);
+    }
+  }
+});
+
+test("the ball passes through arches and rings", () => {
+  const ball = { ...newBall(), x: 0, h: 8.5, s: -2, vs: 100 };
+  const physics = new Physics();
+  const pieces = [placed("frame", 0, 0, 0), placed("ringA", 0, 0, 2)];
+  while (ball.s < 5) physics.step(ball, 100, 0, pieces);
+  assert.ok(ball.vs > 90);
 });
 
 test("a run ends once, and says why", () => {

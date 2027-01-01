@@ -1,5 +1,22 @@
-import { BALL, DECK, STEP, STREAM, SWEEP } from "./config.ts";
-import { SHAPES, type PieceKind, type Shape } from "./pieces.ts";
+import {
+  BALL,
+  DECK,
+  GRAVITY,
+  HALF_SQRT2,
+  PACE,
+  PRESS,
+  RAMP,
+  STEP,
+  STREAM,
+  SWEEP,
+} from "./config.ts";
+import {
+  SHAPES,
+  SLANT,
+  WAVE,
+  type PieceKind,
+  type Shape,
+} from "./pieces.ts";
 
 export type Random = () => number;
 
@@ -33,10 +50,14 @@ const OBSTACLES = {
   pins: 1,
   fork: 1,
   stack: 1,
+  trace: 1,
+  ripple: 1,
+  bank: 2,
   bitmap: 2,
   trough: 2,
   crown: 3,
   shutter: 3,
+  conduit: 3,
   packets: 4,
 } as const;
 
@@ -47,6 +68,7 @@ const MOST_PER_LAP = 5;
 const MOST_DECKS = 6;
 const LANE_OFFSET = 4.5;
 const TILE = 4;
+const RINGS = ["ringA", "ringB", "ringC", "ringD"] as const;
 
 /** Moves a piece to where it should be on a given physics step. */
 export function movePiece(piece: Piece, home: Piece, step: number) {
@@ -163,6 +185,27 @@ export class Course {
     this.levels.push({ s: this.cursor.s, h: this.cursor.h });
   }
 
+  /**
+   * A ramp, a gap to fly over, and clear track to land on. All of it is sized
+   * by how far the ball should fly at the pace expected by this lap.
+   */
+  private launch() {
+    const drop = 3;
+    // Each lap adds its uplink, and about as much again for the time it takes.
+    const pace = PACE.first + Math.max(1, this.lap) * PACE.perSpeedUp * 1.5;
+    const up = pace * RAMP.rise;
+    const pull = GRAVITY * HALF_SQRT2 + PRESS * pace;
+    const air =
+      (up + Math.sqrt(up * up + 2 * pull * (drop + RAMP.height))) / pull;
+    const flight = pace * air;
+    const gap = flight * 0.4;
+    this.place("ramp");
+    this.cursor.s += DECK;
+    this.jump(0, drop, gap);
+    // Longer than the flight, for a ball that is going faster than expected.
+    this.lay(Math.ceil((flight * 1.15 - gap) / DECK) + 1, "prompt");
+  }
+
   private begin() {
     this.jump(this.between(-2, 2), 3, 7);
     this.place("cabinets", this.between(-3, 3), 4);
@@ -186,7 +229,8 @@ export class Course {
       this.lay(this.room - 1);
       for (const x of row) this.place("pin", x);
     }
-    this.lay(1);
+    this.lay(2);
+    this.launch();
   }
 
   /** Twin lanes with nothing between them, and one of them is blocked. */
@@ -210,6 +254,81 @@ export class Course {
       this.jump(shift, 1.5, 4);
       this.lay(this.room - 1, "pad");
       shift = i === 0 ? -2 * shift : -shift;
+    }
+    this.jump(0, 1.5, 4);
+    this.lay(1);
+    this.launch();
+  }
+
+  /** A narrow path that zigzags, like a trace across a circuit board. */
+  private trace() {
+    this.begin();
+    this.lay(this.room - 1);
+    let side = this.side();
+    for (let leg = 0; leg < 5; leg += 1) {
+      // The first and last legs are half as long, so it weaves evenly.
+      const long = leg % 4 === 0 ? 1 : 2;
+      this.slant(long * Math.ceil(this.room / 3), side, "trace");
+      side = -side;
+    }
+    this.lay(1);
+  }
+
+  /** Lays slanted track, following it sideways. */
+  private slant(count: number, side: number, kind: "trace" | "bank") {
+    for (let i = 0; i < count; i += 1) {
+      this.lay(1, `${kind}${side < 0 ? "Left" : "Right"}`);
+      this.cursor.x += side * SLANT[kind];
+    }
+  }
+
+  /** Waves that throw the ball in the air, with posts in the hollows. */
+  private ripple() {
+    this.begin();
+    this.lay(this.room - 1);
+    let side = this.side();
+    for (let wave = 0; wave < 4; wave += 1) {
+      this.place("ripple");
+      this.cursor.s += WAVE * DECK;
+      this.place("pin", side * 2.6);
+      side = -side;
+    }
+    this.lay(1);
+  }
+
+  /** Sweeping turns that lean inwards, each dropping on to the next. */
+  private bank() {
+    this.begin();
+    this.lay(1);
+    let side = this.side();
+    for (let turn = 0; turn < 3; turn += 1) {
+      this.jump(0, 2.2, 5);
+      this.slant(this.room, side, "bank");
+      side = -side;
+    }
+    this.jump(0, 2.2, 5);
+    this.lay(1);
+    this.launch();
+  }
+
+  /** A closed tunnel with bars across alternate sides of its floor. */
+  private conduit() {
+    this.begin();
+    this.lay(1);
+    let left = this.random() < 0.5;
+    for (let i = 0; i < 3; i += 1) {
+      this.pipe(this.room);
+      this.place(left ? "barLeft" : "barRight");
+      left = !left;
+    }
+    this.pipe(2);
+    this.launch();
+  }
+
+  private pipe(count: number) {
+    for (let i = 0; i < count; i += 1) {
+      this.place("pipe");
+      this.lay(1);
     }
   }
 
@@ -285,14 +404,24 @@ export class Course {
     this.lay(count);
   }
 
-  /** A clear run through three arches. The second one speeds up the ball. */
+  /**
+   * A clear run that speeds up the ball: in through an arch, down a tunnel of
+   * rings that seem to turn as they rush past, and off a ramp at the end.
+   */
   private uplink() {
     this.begin();
-    for (let i = 0; i < 3; i += 1) {
-      this.lay(2, "prompt");
-      this.place("frame");
-      if (i === 1) this.speedUps.push(this.cursor.s);
+    this.lay(2, "prompt");
+    this.place("frame");
+    this.speedUps.push(this.cursor.s);
+    const turn = this.side();
+    for (let i = 0; i < 16; i += 1) {
+      const ring = RINGS[(((i * turn) % 4) + 4) % 4];
+      this.place(ring, 0, (i % 2) * (DECK / 2));
+      if (i % 2 === 1) this.lay(1, "prompt");
     }
-    this.lay(1);
+    this.place("frame");
+    this.lay(1, "prompt");
+    this.place("frame");
+    this.launch();
   }
 }

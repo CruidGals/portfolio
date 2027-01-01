@@ -80,8 +80,8 @@ Every number lives in `lib/gridfall/config.ts`.
 | Max spin | 9 rad/s |
 | Start position (x, h, s) | 5, 4.6, −10.25, at rest |
 
-- **Pace.** The track pulls the ball towards a set speed. It starts at 26 units/s when the ball lands, and each uplink adds 6, up to 74. A steady pace keeps every obstacle fair at any point in a run, and a run cannot speed up forever.
-- **Steering.** The sideways push is `20 + 0.25 × pace`, and drifting fades once you let go.
+- **Pace.** The track pulls the ball towards a set speed. It starts at 30 units/s when the ball lands, climbs by 0.25 every second, and jumps by 7 at each uplink. It never stops rising, so every run ends sooner or later. Each uplink also adds a burst of 16 that fades over 2 s.
+- **Steering.** The sideways push is `17 + 0.25 × pace`. Drifting fades slowly once you let go, so the ball slides and has to be caught.
 - **Jumps.** The ball is pressed to the track harder as the pace rises, so a jump never carries it over the next obstacle.
 
 ### 4.2 Controls
@@ -103,7 +103,8 @@ Every number lives in `lib/gridfall/config.ts`.
 
 ### 4.5 How the course is generated
 
-- A lap is a few obstacles, then an **uplink**: a clear run through three arches, the second of which raises the pace.
+- A lap is a few obstacles, then an **uplink**: in through an arch, which raises the pace, down a tunnel of 16 rings that seem to turn as they rush past, out through two more arches, and off a ramp.
+- **Ramps** end every uplink, and the pins, stack, bank and conduit. Each throws the ball over a real gap. The gap is 40% of the expected flight and the landing runs past the end of it, both worked out from the lap's expected pace, so jumps get longer as the run speeds up.
 - Lap 1 has 2 obstacles. Each lap adds one, up to 5.
 - Obstacles are dealt from a shuffled pile, so each comes up before any comes up again, and never twice in a row. New ones join the pile as the laps go by.
 - The clear track between moves grows from 3 tiles to 6 as the pace rises, so there is still time to react.
@@ -119,6 +120,10 @@ side, between two cabinets.
 | Pins | 1 | Three rows of diamond posts. Go through the middle, then either side, then the middle |
 | Fork | 1 | The track splits into two narrow lanes with nothing between, and one is blocked. Twice |
 | Stack | 1 | Four narrower platforms stepping down, each shifted to the other side |
+| Trace | 1 | A narrow path that zigzags |
+| Ripple | 1 | Four waves that throw the ball in the air, with posts in the hollows |
+| Bank | 2 | Three sweeping turns that lean inwards, each dropping on to the next |
+| Conduit | 3 | A closed tunnel with low bars across alternate sides |
 | Bitmap | 2 | A floor three tiles wide with tiles missing. Each row always shares a tile with the next |
 | Trough | 2 | A valley with low walls across alternate halves, so the ball has to climb the sides |
 | Crown | 3 | A ridge that sheds the ball to either side, with a post on top |
@@ -128,17 +133,18 @@ side, between two cabinets.
 ### 4.7 Checking that it is fair
 
 A test bot that looks 2.4 s ahead played each obstacle alone, three in a row, at
-the paces of laps 1, 2, 4, 6 and 9. It got through 398 of 400 tries, and every
-obstacle at every pace at least 9 times in 10.
+paces of 41, 63, 85, 118 and 151 units/s, six times each. Every obstacle was
+beaten at least 4 times in 6 at every pace, and most every time. In full runs the
+bot usually lasts past 100 s, at about these paces:
 
 | Uplink | Time | Pace after it |
 | --- | --- | --- |
-| Opening | 4 s | 32 |
-| 1 | 15 s | 38 |
-| 2 | 31 s | 44 |
-| 3 | 50 s | 50 |
-| 4 | 75 s | 56 |
-| 5 | 97 s | 62 |
+| Opening | 4 s | 38 |
+| 1 | 14 s | 47 |
+| 2 | 34 s | 59 |
+| 3 | 56 s | 72 |
+| 4 | 80 s | 85 |
+| 5 | 100 s | 97 |
 
 ## 5. The experience
 
@@ -328,7 +334,7 @@ each time. That is the one unavoidable cost. Everything else is limited to:
 ### 6.5 Physics
 
 - Fixed 100 Hz steps, up to 10 per frame, with drawing interpolated between steps. Behaviour is then identical at 30, 60 or 120 Hz.
-- **Split fast steps.** At full pace the ball moves 0.74 units per step, more than its own radius. Subdivide so it never moves more than 0.25 at a time, up to 32 parts. Needing more than that counts as bad numbers (5.7).
+- **Split fast steps.** Within a few laps the ball moves more than its own radius in a step. Subdivide so it never moves more than 0.25 at a time, up to 32 parts. Needing more than that counts as bad numbers (5.7).
 - **Handle the deepest contact first.** Once the ball is out of the track, the hidden edges where two blocks meet no longer reach it, so it cannot catch on them. No merging is needed.
 - On contact: remove the velocity into the surface, apply friction against the *slip* velocity (including spin) up to `friction × normal impulse`, then cap the spin.
 - Check only the faces near the ball's `s`.
@@ -356,7 +362,7 @@ there is no new dependency. Add `"test": "node --test"`. These files need
 relative imports ending in `.ts`, because Node does not know the `@/` alias. That
 needs `allowImportingTsExtensions` in `tsconfig.json`.
 
-- Course: lap sizes, when each obstacle first appears, no repeats in a row, one point per section, and a way through every bitmap, over 500 seeds.
+- Course: lap sizes, when each obstacle first appears, no repeats in a row, one point per section, and a way through every bitmap, over 500 seeds. Every ramp's jump lands, from lap 1 to 10, at 85% to 110% of the expected pace.
 - Physics: the ball settles at the pace, no tunnelling through a wall at 300 units/s, and no bump crossing tile seams.
 - The same seed and inputs give the same run. Phase 3 adds: at 30, 60 and 120fps.
 - The same seed and inputs give the same run with and without resizes in the middle (phase 3).
@@ -392,6 +398,10 @@ React renders during play, and no grid redraws while the wallpaper camera is sti
 back-to-back unsteered runs): no dropped frames in 68 s of play at full speed with
 the old tracks, and none in 23 s at a 4× CPU slowdown with the new ones. Every row
 in 5.5 was checked with the old tracks, and most again with the new ones.
+
+After the faster pace, ring tunnel and four new obstacles were added, drawing a frame
+took 0.42 ms in Node, against 0.40 ms before. Frame rates then could only be
+measured under Chrome's 30fps battery cap, where no frame was late at 4× slowdown.
 
 **Not checked yet:** a real phone.
 

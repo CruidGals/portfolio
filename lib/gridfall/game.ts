@@ -14,14 +14,14 @@ const SIMPLE_BEYOND = 250;
 
 // Camera places relative to the ball, and how far it looks down the slope.
 const START_VIEW = { h: 2, s: -8, pitch: 0.02 };
-const CHASE_VIEW = { h: 2.6, s: -5.6, pitch: 0.2 };
+const CHASE_VIEW = { h: 1.8, s: -4.2, pitch: 0.15 };
 const CAMERA_SPEED = 1.5;
 const CAMERA_TURN_SECONDS = 1.4;
 /** Just before the ball lands, where runs with less motion begin. */
 const LANDING_STEPS = 170;
 
 const FOV = 62;
-const SPEED_UP_FOV = { peak: 72, rise: 0.25, hold: 0.8, ease: 2.5 };
+const SPEED_UP_FOV = { peak: 82, rise: 0.2, hold: 1.2, ease: 3 };
 const BOOST_FOV = { peak: 67, rise: 0.2, hold: 0.2, ease: 1 };
 
 const RAIN_COUNT = 56;

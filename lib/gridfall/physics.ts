@@ -94,7 +94,8 @@ export class Physics {
     near.length = 0;
     nearPiece.length = 0;
     for (const piece of pieces) {
-      const { min, max } = piece.shape;
+      const { min, max, scenery } = piece.shape;
+      if (scenery) continue;
       const x = ball.x - piece.x;
       const h = ball.h - piece.h;
       const s = ball.s - piece.s;
