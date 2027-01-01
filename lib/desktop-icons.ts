@@ -198,30 +198,6 @@ export function resolveIconPosition(
   return best;
 }
 
-export function layoutMissingIcons(
-  ids: string[],
-  current: Record<string, Point>,
-  size: Size,
-  bounds: Size,
-  padding: Padding = defaultIconPadding,
-  options?: { gap?: number; columns?: number },
-) {
-  const next = { ...current };
-  const defaults = flowIconPositions(ids.length, size, bounds, padding, options);
-
-  ids.forEach((id, index) => {
-    if (next[id]) return;
-    const obstacles = ids
-      .filter((otherId) => otherId !== id && next[otherId])
-      .map((otherId) => ({ position: next[otherId], size }));
-    next[id] =
-      resolveIconPosition(defaults[index] ?? defaults[0], size, obstacles, bounds, padding) ??
-      clampPoint(defaults[index] ?? { x: padding.left, y: padding.top }, size, bounds, padding);
-  });
-
-  return next;
-}
-
 export function relayoutIcons(
   ids: string[],
   current: Record<string, Point>,

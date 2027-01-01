@@ -24,6 +24,7 @@ export const COMMAND_NAMES = [
   "skills",
   "blog",
   "contact",
+  "play",
   "clear",
   "sudo",
 ] as const;
@@ -31,6 +32,7 @@ export const COMMAND_NAMES = [
 export type CommandResult =
   | { type: "clear" }
   | { type: "navigate"; href: string }
+  | { type: "play" }
   | { type: "sudo-prompt" }
   | { type: "output"; node: ReactNode };
 
@@ -57,6 +59,7 @@ function helpOutput() {
     ["skills", "languages & stack"],
     ["blog", "latest logs"],
     ["contact", "get in touch"],
+    ["play", "roll the ball downhill"],
     ["clear", "wipe the buffer"],
     ["sudo", "you can try"],
   ];
@@ -444,6 +447,10 @@ export function runCommand(raw: string): CommandResult {
 
   if (cmd === "contact") {
     return { type: "output", node: contactOutput() };
+  }
+
+  if (cmd === "play") {
+    return { type: "play" };
   }
 
   if (cmd === "sudo") {

@@ -23,6 +23,7 @@ import {
   sudoDeniedOutput,
   sudoGrantedOutput,
 } from "@/components/home/commands";
+import { useGame } from "@/components/gridfall/GameProvider";
 import { profile } from "@/lib/profile";
 
 type LogItem = {
@@ -53,6 +54,7 @@ export function Terminal() {
   const { openByHref } = useDesktopActions();
   const { order } = useDesktopState();
   const { unlock } = useDevSession();
+  const { play } = useGame();
   const focused = order.at(-1) === "boot";
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -219,6 +221,21 @@ export function Terminal() {
         { id: nextId(), node: <PromptEcho command={value} /> },
       ]);
       openByHref(result.href);
+      return;
+    }
+
+    if (result.type === "play") {
+      setLog((prev) => [
+        ...prev,
+        { id: nextId(), node: <PromptEcho command={value} /> },
+      ]);
+      void play().then((started) => {
+        if (started) return;
+        setLog((prev) => [
+          ...prev,
+          { id: nextId(), node: <p>play: could not load the game, try again</p> },
+        ]);
+      });
       return;
     }
 

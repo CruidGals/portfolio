@@ -43,6 +43,7 @@ type DesktopAction =
   | { type: "open"; id: AppId; position: WindowPosition }
   | { type: "focus"; id: AppId }
   | { type: "close"; id: AppId }
+  | { type: "closeAll" }
   | { type: "move"; id: AppId; position: WindowPosition };
 
 type OpenOptions = {
@@ -60,6 +61,7 @@ type DesktopActionsValue = {
   openByHref: (href: string, options?: OpenOptions) => void;
   focusWindow: (id: AppId) => void;
   closeWindow: (id: AppId) => void;
+  closeAllWindows: () => void;
   moveWindow: (id: AppId, position: WindowPosition) => void;
 };
 
@@ -107,6 +109,10 @@ function reducer(state: DesktopState, action: DesktopAction): DesktopState {
         order: state.order.filter((candidate) => candidate !== action.id),
       };
     }
+    case "closeAll":
+      return state.order.length === 0
+        ? state
+        : { ...state, windows: {}, order: [] };
     case "move": {
       const current = state.windows[action.id];
       if (!current) return state;
@@ -355,6 +361,11 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const closeAllWindows = useCallback(() => {
+    dispatch({ type: "closeAll" });
+    replaceUrl("/desktop");
+  }, []);
+
   const moveWindow = useCallback(
     (id: AppId, position: WindowPosition) => {
       dispatch({ type: "move", id, position });
@@ -377,9 +388,10 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
       openByHref,
       focusWindow,
       closeWindow,
+      closeAllWindows,
       moveWindow,
     }),
-    [closeWindow, focusWindow, moveWindow, openByHref, openWindow],
+    [closeAllWindows, closeWindow, focusWindow, moveWindow, openByHref, openWindow],
   );
 
   return (
