@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DECK, INSANE, PACE, PRESS_DROP, STEP, STREAM, SURGE, SWEEP } from "./config.ts";
+import { CLIMB, DECK, INSANE, PACE, PRESS_DROP, STEP, STREAM, SURGE, SWEEP } from "./config.ts";
 import { Course, movePiece, seeded, type Piece } from "./course.ts";
 import { newBall, Physics } from "./physics.ts";
 import { SHAPES, type PieceKind } from "./pieces.ts";
@@ -45,7 +45,7 @@ test("laps grow to five obstacles, then insane ones, then an uplink", () => {
 });
 
 test("obstacles wait for their lap, and never come twice in a row", () => {
-  const first = { bitmap: 2, trough: 2, bank: 2, crown: 3, shutter: 3, conduit: 3, packets: 4 };
+  const first = { fork: 2, bypass: 2, trough: 2, bank: 2, crown: 3, shutter: 3, conduit: 3, packets: 4 };
   const seen = new Set<string>();
   for (let seed = 0; seed < 500; seed += 1) {
     const all = laps(seed, 7);
@@ -83,21 +83,6 @@ test("every section scores, insane ones more, and each lap speeds up once", () =
   }
 });
 
-test("the bitmap always has a tile to roll on to", () => {
-  for (let seed = 0; seed < 500; seed += 1) {
-    const course = new Course(seeded(seed));
-    course.add("bitmap");
-    const rows = new Map<number, number[]>();
-    for (const { kind, s, x } of course.pieces) {
-      if (kind === "lane") rows.set(s, [...(rows.get(s) ?? []), x]);
-    }
-    const list = [...rows.values()];
-    list.slice(1).forEach((row, i) => {
-      assert.ok(row.some((x) => list[i].includes(x)));
-    });
-  }
-});
-
 test("shutters swing and packets run back up the track", () => {
   const home: Piece = {
     ...placed("shutter", 5, 0, 100),
@@ -120,6 +105,52 @@ test("shutters swing and packets run back up the track", () => {
   movePiece(packet, start, 5 / STEP);
   close(packet.s, 220 - 5 * STREAM.speed, 1e-9);
   close(packet.h, 0, 1e-9);
+});
+
+test("a bypass can be climbed by steering into its wall", () => {
+  for (const lap of [2, 4, 7, 10]) {
+    const course = new Course(seeded(lap));
+    for (let k = 0; k < lap; k += 1) course.addLap();
+    const from = course.pieces.length;
+    course.add("bypass");
+    const pieces = course.pieces.slice(from);
+    const wall = pieces.find(({ kind }) => kind.startsWith("climb"));
+    const end = pieces.find(({ kind }) => kind === "deadEnd");
+    assert.ok(wall && end);
+    const pace = PACE.first + lap * PACE.perSpeedUp * 1.5;
+    const steer = wall.kind === "climbLeft" ? -1 : 1;
+    const ball = { ...newBall(), x: wall.x, h: wall.h + 0.5, s: wall.s };
+    ball.vs = pace;
+    const physics = new Physics();
+    while (ball.h < wall.h + CLIMB.height + 0.45) {
+      assert.equal(physics.step(ball, pace, steer, pieces), "ok");
+      assert.ok(ball.s < end.s, `lap ${lap} ran out of wall`);
+    }
+  }
+});
+
+test("riding the sides of a conduit does not get around its walls", () => {
+  for (const lap of [3, 5, 8, 11]) {
+    for (const steer of [-1, 1]) {
+      const course = new Course(seeded(lap));
+      for (let k = 0; k < lap; k += 1) course.addLap();
+      const from = course.pieces.length;
+      course.add("conduit");
+      const pieces = course.pieces.slice(from);
+      const pipe = pieces.find(({ kind }) => kind === "pipe");
+      const last = pieces.findLast(({ kind }) => kind.startsWith("valve"));
+      assert.ok(pipe && last);
+      const pace = PACE.first + lap * PACE.perSpeedUp * 1.5;
+      const ball = { ...newBall(), x: pipe.x, h: pipe.h + 0.5, s: pipe.s };
+      ball.vs = pace;
+      const physics = new Physics();
+      let result = "ok";
+      while (result === "ok" && ball.s < last.s + 5) {
+        result = physics.step(ball, pace, steer, pieces);
+      }
+      assert.equal(result, "crash", `lap ${lap} was ridden around`);
+    }
+  }
 });
 
 test("one side of a press is always open", () => {

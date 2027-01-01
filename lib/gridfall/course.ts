@@ -1,5 +1,6 @@
 import {
   BALL,
+  CLIMB,
   DECK,
   GRAVITY,
   HALF_SQRT2,
@@ -52,12 +53,12 @@ export type Piece = {
 /** Each obstacle, and the lap it first appears in. */
 const OBSTACLES = {
   pins: 1,
-  fork: 1,
   stack: 1,
   trace: 1,
   ripple: 1,
   bank: 2,
-  bitmap: 2,
+  fork: 2,
+  bypass: 2,
   trough: 2,
   crown: 3,
   shutter: 3,
@@ -274,8 +275,7 @@ export class Course {
    * A ramp, a gap to fly over, and clear track to land on. All of it is sized
    * by how far the ball should fly at the pace expected by this lap.
    */
-  private launch() {
-    const drop = 3;
+  private launch(drop = 3) {
     const flight = this.flight(drop);
     const gap = flight * 0.4;
     this.place("ramp");
@@ -315,12 +315,13 @@ export class Course {
   /** Twin lanes with nothing between them, and one of them is blocked. */
   private fork() {
     this.begin();
-    this.lay(this.room - 1);
-    for (let i = 0; i < 2; i += 1) {
+    this.lay(this.decksIn(0.8));
+    for (let i = 0; i < 3; i += 1) {
       const blocked = this.side() * LANE_OFFSET;
       this.place("plug", blocked, DECK);
       this.lay(3, "lane", [-LANE_OFFSET, LANE_OFFSET]);
-      this.lay(i === 0 ? this.room + 1 : 1);
+      // Only just long enough to see the next one and change lanes.
+      this.lay(i < 2 ? this.decksIn(0.9) : 1);
     }
   }
 
@@ -493,14 +494,14 @@ export class Course {
     this.launch();
   }
 
-  /** A closed tunnel with bars across alternate sides of its floor. */
+  /** A closed tunnel with walls across alternate sides of its floor. */
   private conduit() {
     this.begin();
     this.lay(1);
     let left = this.random() < 0.5;
     for (let i = 0; i < 3; i += 1) {
       this.pipe(this.room);
-      this.place(left ? "barLeft" : "barRight");
+      this.place(left ? "valveLeft" : "valveRight");
       left = !left;
     }
     this.pipe(2);
@@ -514,25 +515,27 @@ export class Course {
     }
   }
 
-  /** A floor three tiles wide with tiles missing. There is always a way. */
-  private bitmap() {
+  /**
+   * Dead ends, each with a wall to ride up to a higher track beside it. From
+   * the top, a ramp throws the ball all the way back down.
+   */
+  private bypass() {
     this.begin();
-    this.lay(1);
-    let column = 0;
-    for (let row = 0; row < 4; row += 1) {
-      let next = column + Math.floor(this.random() * 3) - 1;
-      if (next < -1 || next > 1) next = 0;
-      const lanes = [-1, 0, 1].filter(
-        (tile) => tile === column || tile === next || this.random() < 0.2,
-      );
-      this.lay(
-        this.room - 1,
-        "lane",
-        lanes.map((tile) => tile * TILE),
-      );
-      column = next;
+    this.lay(this.decksIn(0.7));
+    let side = this.side();
+    const rides = 2;
+    for (let i = 0; i < rides; i += 1) {
+      for (let n = this.decksIn(1.7); n > 0; n -= 1) {
+        this.place(side < 0 ? "climbLeft" : "climbRight");
+        this.lay(1);
+      }
+      this.place("deadEnd", 0, -1.5);
+      this.cursor.x += side * CLIMB.across;
+      this.cursor.h += CLIMB.height;
+      this.lay(this.decksIn(0.5));
+      side = -side;
     }
-    this.lay(1);
+    this.launch(3 + rides * CLIMB.height);
   }
 
   /** A valley with bars across alternate sides, so the ball has to climb. */

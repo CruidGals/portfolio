@@ -43,6 +43,9 @@ export const RAMP = { height: 1.5, rise: 0.23 };
 /** The lap insane obstacles start in, the lap they double, and their worth. */
 export const INSANE = { from: 4, doubleFrom: 7, points: 3 };
 
+/** A wall to ride up: how high it goes, and how far over the top is. */
+export const CLIMB = { height: 3.5, across: 18 };
+
 /** How far past the ball the course is always built. */
 export const BUILD_AHEAD = 450;
 /** A ball this far below the next stretch of track has fallen off. */

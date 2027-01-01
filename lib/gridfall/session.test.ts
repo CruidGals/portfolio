@@ -5,7 +5,7 @@ import { seeded } from "./course.ts";
 import { Gridfall } from "./game.ts";
 import { Session, type RunResult } from "./session.ts";
 
-const LONG_SEED = 10; // Runs for over 15 seconds without steering.
+const LONG_SEED = 21; // Runs for 15 seconds or more
 
 class FakeWindow extends EventTarget {
   innerWidth = 1440;

@@ -1,4 +1,4 @@
-import { DECK, FRICTION, RAMP, TRACK } from "./config.ts";
+import { CLIMB, DECK, FRICTION, RAMP, TRACK } from "./config.ts";
 
 type Point = readonly [x: number, h: number, s: number];
 
@@ -310,6 +310,26 @@ function ramp(width: number): Face[] {
   }).flat();
 }
 
+/**
+ * A curved wall beside the track, and the higher track it leads up to. It is
+ * never too steep to climb by holding the steering.
+ */
+function climb(side: -1 | 1): Face[] {
+  const edge = TRACK / 2;
+  const { height, across } = CLIMB;
+  const profile = [
+    [edge, 0], [edge + 2, height * 0.2], [edge + 4, height * 0.58],
+    [across - edge, height], [across + edge, height],
+  ].map(([x, h]) => [side * x, h] as const);
+  // An arrow up the wall.
+  const at = (i: number, s: number): Point => [profile[i][0], profile[i][1], s];
+  const marks: Mark[] = [
+    [at(0, 3), at(1, 4.5)], [at(1, 4.5), at(2, 6)], [at(2, 6), at(3, 7.5)],
+    [at(2, 9.5), at(3, 7.5)],
+  ];
+  return track(side < 0 ? profile.reverse() : profile, marks);
+}
+
 /** The walls and roof of a tunnel that stands on a full piece of track. */
 function pipe(): Face[] {
   const half = TRACK / 2;
@@ -357,10 +377,23 @@ export const SHAPES = {
   ringB: shape(ring(0.25), true),
   ringC: shape(ring(0.5), true),
   ringD: shape(ring(0.75), true),
+  climbLeft: shape(climb(-1)),
+  climbRight: shape(climb(1)),
+  deadEnd: shape(box([-TRACK / 2, TRACK / 2], [0, 3], [0, 1.5], DEADLY)),
   pin: shape(prism([[0, -1.1], [1.1, 0], [0, 1.1], [-1.1, 0]], -1, 3, DEADLY)),
   plug: shape(box([-2, 2], [0, 2.4], [0, 1.5], DEADLY)),
   barLeft: shape(box([-TRACK / 2, 0.8], [-2.6, 0.8], [0, 1.5], DEADLY)),
   barRight: shape(box([-0.8, TRACK / 2], [-2.6, 0.8], [0, 1.5], DEADLY)),
+  // Tall enough to stand out from the floor inside a tunnel.
+  // The outer part goes up the tunnel's side, so it cannot be ridden around.
+  valveLeft: shape([
+    ...box([-TRACK / 2, 0.8], [0, 2.6], [0, 1.5], DEADLY),
+    ...box([-9, -TRACK / 2], [0, 6], [0, 1.5], DEADLY),
+  ]),
+  valveRight: shape([
+    ...box([-0.8, TRACK / 2], [0, 2.6], [0, 1.5], DEADLY),
+    ...box([TRACK / 2, 9], [0, 6], [0, 1.5], DEADLY),
+  ]),
   shutter: shape([
     ...box([-14, -2.3], [0, 3.2], [0, 1.2], DEADLY),
     ...box([2.3, 14], [0, 3.2], [0, 1.2], DEADLY),

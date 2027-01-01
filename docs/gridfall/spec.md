@@ -118,13 +118,13 @@ side, between two cabinets.
 | Obstacle | From lap | What it is |
 | --- | --- | --- |
 | Pins | 1 | Three rows of diamond posts. Go through the middle, then either side, then the middle |
-| Fork | 1 | The track splits into two narrow lanes with nothing between, and one is blocked. Twice |
+| Fork | 2 | The track splits into two narrow lanes with nothing between, and one is blocked. Three times, in quick succession |
 | Stack | 1 | Four narrower platforms stepping down, each shifted to the other side |
 | Trace | 1 | A path that zigzags, 7 wide, with softened corners |
 | Ripple | 1 | Four waves that throw the ball in the air, with posts in the hollows |
 | Bank | 2 | Three sweeping turns that lean inwards, each dropping on to the next |
-| Conduit | 3 | A closed tunnel with low bars across alternate sides |
-| Bitmap | 2 | A floor three tiles wide with tiles missing. Each row always shares a tile with the next |
+| Conduit | 3 | A closed tunnel with walls, 2.6 high, across alternate sides. They carry on up the tunnel's sloping sides, so riding those is no way around |
+| Bypass | 2 | Two dead ends, each with a curved wall to ride up to a higher track beside it, then a long jump back down |
 | Trough | 2 | A valley with low walls across alternate halves, so the ball has to climb the sides |
 | Crown | 3 | A ridge that sheds the ball to either side, with a post on top |
 | Shutter | 3 | Two walls across the whole track, each with a gap swinging from side to side every 4 s |
@@ -385,7 +385,7 @@ there is no new dependency. Add `"test": "node --test"`. These files need
 relative imports ending in `.ts`, because Node does not know the `@/` alias. That
 needs `allowImportingTsExtensions` in `tsconfig.json`.
 
-- Course: lap sizes, when each obstacle first appears, no repeats in a row, one point per section, and a way through every bitmap, over 500 seeds. Every ramp's jump lands, from lap 1 to 10, at 85% to 110% of the expected pace.
+- Course: lap sizes, when each obstacle first appears, no repeats in a row, and points per section, over 500 seeds. Every bypass wall can be climbed by steering into it, from lap 2 to 10. Every ramp's jump lands, from lap 1 to 10, at 85% to 110% of the expected pace.
 - Physics: the ball settles at the pace, no tunnelling through a wall at 300 units/s, and no bump crossing tile seams.
 - The same seed and inputs give the same run. Phase 3 adds: at 30, 60 and 120fps.
 - The same seed and inputs give the same run with and without resizes in the middle (phase 3).
