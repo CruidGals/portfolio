@@ -1,0 +1,298 @@
+import { BALL, DECK, STEP, STREAM, SWEEP } from "./config.ts";
+import { SHAPES, type PieceKind, type Shape } from "./pieces.ts";
+
+export type Random = () => number;
+
+/** A random source that always gives the same numbers for the same seed. */
+export function seeded(seed: number): Random {
+  let state = seed | 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** How a piece moves. `phase` is where in its cycle it starts, 0 to 1. */
+type Motion =
+  | { path: "sweep"; phase: number }
+  | { path: "stream"; phase: number; length: number };
+
+export type Piece = {
+  kind: PieceKind;
+  shape: Shape;
+  x: number;
+  h: number;
+  s: number;
+  motion: Motion | null;
+};
+
+/** Each obstacle, and the lap it first appears in. */
+const OBSTACLES = {
+  pins: 1,
+  fork: 1,
+  stack: 1,
+  bitmap: 2,
+  trough: 2,
+  crown: 3,
+  shutter: 3,
+  packets: 4,
+} as const;
+
+export type Obstacle = keyof typeof OBSTACLES;
+type Section = Obstacle | "uplink";
+
+const MOST_PER_LAP = 5;
+const MOST_DECKS = 6;
+const LANE_OFFSET = 4.5;
+const TILE = 4;
+
+/** Moves a piece to where it should be on a given physics step. */
+export function movePiece(piece: Piece, home: Piece, step: number) {
+  const { motion } = home;
+  if (!motion) return;
+  const time = step * STEP;
+  if (motion.path === "sweep") {
+    const turn = time / SWEEP.seconds + motion.phase;
+    piece.x = home.x + SWEEP.reach * Math.sin(2 * Math.PI * turn);
+    return;
+  }
+  const along =
+    (((time * STREAM.speed) / motion.length + motion.phase) % 1) *
+    motion.length;
+  const fromEnd = Math.min(along, motion.length - along);
+  piece.s = home.s + motion.length - along;
+  piece.h = home.h - Math.max(0, STREAM.sink - fromEnd);
+}
+
+/** Lays the track. Knows nothing about the ball or the screen. */
+export class Course {
+  readonly pieces: Piece[] = [];
+  /** Distances down the track that score a point, in order. */
+  readonly gates: number[] = [];
+  readonly speedUps: number[] = [];
+  /** The sections placed so far, in order. */
+  readonly sections: Section[] = [];
+  /** Where each stretch of track starts, and how high it is. */
+  readonly levels: Array<{ s: number; h: number }> = [];
+  /** Where the next piece goes. */
+  readonly cursor = { x: BALL.start.x, h: 0, s: 0 };
+  private readonly random: Random;
+  private lap = 0;
+  /** Obstacles still to be dealt before the pile is shuffled again. */
+  private pile: Obstacle[] = [];
+
+  constructor(random: Random) {
+    this.random = random;
+    this.opening();
+  }
+
+  /**
+   * Builds the next lap: some obstacles, then an uplink that speeds things up.
+   * Obstacles are dealt from a shuffled pile, so each comes up before any
+   * comes up again, and new ones join as the laps go by.
+   */
+  addLap() {
+    this.lap += 1;
+    const count = Math.min(this.lap + 1, MOST_PER_LAP);
+    for (let i = 0; i < count; i += 1) this.add(this.deal());
+    this.add("uplink");
+  }
+
+  /** Adds one section. Laps do this; tests use it to pick the obstacle. */
+  add(section: Section) {
+    this.sections.push(section);
+    this[section]();
+    this.gates.push(this.cursor.s);
+  }
+
+  /** Pieces between moves, which gives time to react as the ball speeds up. */
+  private get room() {
+    return Math.min(Math.max(1, this.lap) + 2, MOST_DECKS);
+  }
+
+  private deal(): Obstacle {
+    const last = this.sections.at(-1) === "uplink" ? -2 : -1;
+    if (this.pile.length === 0) {
+      const names = Object.keys(OBSTACLES) as Obstacle[];
+      this.pile = names.filter((name) => OBSTACLES[name] <= this.lap);
+      for (let i = this.pile.length - 1; i > 0; i -= 1) {
+        const other = Math.floor(this.random() * (i + 1));
+        [this.pile[i], this.pile[other]] = [this.pile[other], this.pile[i]];
+      }
+      // A fresh pile must not start with the obstacle just played.
+      if (this.pile.at(-1) === this.sections.at(last)) this.pile.reverse();
+    }
+    return this.pile.pop() as Obstacle;
+  }
+
+  private between(low: number, high: number) {
+    return low + (high - low) * this.random();
+  }
+
+  private side() {
+    return this.random() < 0.5 ? -1 : 1;
+  }
+
+  private place(kind: PieceKind, x = 0, s = 0, motion: Motion | null = null) {
+    const { cursor } = this;
+    this.pieces.push({
+      kind,
+      shape: SHAPES[kind],
+      x: cursor.x + x,
+      h: cursor.h,
+      s: cursor.s + s,
+      motion,
+    });
+  }
+
+  /** Lays pieces end to end, in one or more lanes, and moves past them. */
+  private lay(count: number, kind: PieceKind = "deck", lanes = [0]) {
+    for (let i = 0; i < count; i += 1) {
+      for (const x of lanes) this.place(kind, x);
+      this.cursor.s += DECK;
+    }
+  }
+
+  /** Breaks the track, carrying on lower down and maybe to one side. */
+  private jump(x: number, drop: number, length: number) {
+    this.cursor.x += x;
+    this.cursor.h -= drop;
+    this.cursor.s += length;
+    this.levels.push({ s: this.cursor.s, h: this.cursor.h });
+  }
+
+  private begin() {
+    this.jump(this.between(-2, 2), 3, 7);
+    this.place("cabinets", this.between(-3, 3), 4);
+  }
+
+  private opening() {
+    this.cursor.h = -6;
+    this.levels.push({ s: -Infinity, h: this.cursor.h });
+    this.place("shaft");
+    this.lay(5, "prompt");
+    this.place("frame");
+    this.speedUps.push(this.cursor.s);
+    this.lay(3);
+  }
+
+  /** Posts in staggered rows: through the middle, then around it. */
+  private pins() {
+    this.begin();
+    this.lay(1);
+    for (const row of [[-3.4, 3.4], [-6, 0, 6], [-3.4, 3.4]]) {
+      this.lay(this.room - 1);
+      for (const x of row) this.place("pin", x);
+    }
+    this.lay(1);
+  }
+
+  /** Twin lanes with nothing between them, and one of them is blocked. */
+  private fork() {
+    this.begin();
+    this.lay(this.room - 1);
+    for (let i = 0; i < 2; i += 1) {
+      const blocked = this.side() * LANE_OFFSET;
+      this.place("plug", blocked, DECK);
+      this.lay(3, "lane", [-LANE_OFFSET, LANE_OFFSET]);
+      this.lay(i === 0 ? this.room + 1 : 1);
+    }
+  }
+
+  /** Platforms stepping down, each shifted to the other side. */
+  private stack() {
+    this.begin();
+    let shift = this.side() * 1.75;
+    this.lay(1);
+    for (let i = 0; i < 4; i += 1) {
+      this.jump(shift, 1.5, 4);
+      this.lay(this.room - 1, "pad");
+      shift = i === 0 ? -2 * shift : -shift;
+    }
+  }
+
+  /** A floor three tiles wide with tiles missing. There is always a way. */
+  private bitmap() {
+    this.begin();
+    this.lay(1);
+    let column = 0;
+    for (let row = 0; row < 4; row += 1) {
+      let next = column + Math.floor(this.random() * 3) - 1;
+      if (next < -1 || next > 1) next = 0;
+      const lanes = [-1, 0, 1].filter(
+        (tile) => tile === column || tile === next || this.random() < 0.2,
+      );
+      this.lay(
+        this.room - 1,
+        "lane",
+        lanes.map((tile) => tile * TILE),
+      );
+      column = next;
+    }
+    this.lay(1);
+  }
+
+  /** A valley with bars across alternate sides, so the ball has to climb. */
+  private trough() {
+    this.begin();
+    let left = this.random() < 0.5;
+    this.lay(this.room, "valley");
+    for (let i = 0; i < 3; i += 1) {
+      this.place(left ? "barLeft" : "barRight");
+      this.lay(i < 2 ? this.room : 1, "valley");
+      left = !left;
+    }
+    this.cursor.h -= 2;
+  }
+
+  /** A ridge that sheds the ball to either side, with a post to get around. */
+  private crown() {
+    this.begin();
+    this.lay(1);
+    this.lay(this.room, "ridge");
+    this.place("pin");
+    this.lay(this.room, "ridge");
+    this.cursor.h -= 1.5;
+  }
+
+  /** Walls across the whole track, with a gap that swings from side to side. */
+  private shutter() {
+    this.begin();
+    for (let i = 0; i < 2; i += 1) {
+      this.lay(this.room);
+      this.place("shutter", 0, 0, { path: "sweep", phase: this.random() });
+    }
+    this.lay(1);
+  }
+
+  /** Blocks running up the track towards the ball, one to a lane. */
+  private packets() {
+    this.begin();
+    this.lay(1);
+    const count = 3 * this.room;
+    const length = count * DECK;
+    const phase = this.random();
+    const side = this.side();
+    for (const lane of [-1, 0, 1]) {
+      this.place("packet", side * lane * TILE, 0, {
+        path: "stream",
+        phase: phase + lane / 3 + 1,
+        length,
+      });
+    }
+    this.lay(count);
+  }
+
+  /** A clear run through three arches. The second one speeds up the ball. */
+  private uplink() {
+    this.begin();
+    for (let i = 0; i < 3; i += 1) {
+      this.lay(2, "prompt");
+      this.place("frame");
+      if (i === 1) this.speedUps.push(this.cursor.s);
+    }
+    this.lay(1);
+  }
+}

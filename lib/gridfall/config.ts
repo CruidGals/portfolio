@@ -1,0 +1,43 @@
+// Every number that decides how Gridfall plays.
+// Axes follow the track: x right, h up off it, s down it. The track itself
+// slopes down at 45 degrees. See docs/gridfall/spec.md sections 3 and 4.
+
+export const STEP = 0.01; // seconds per physics step
+export const GRAVITY = 9.81;
+export const HALF_SQRT2 = Math.SQRT1_2;
+/** Width of the full track, and length of one piece of it. */
+export const TRACK = 12;
+export const DECK = 12;
+
+export const BALL = {
+  radius: 0.5,
+  spinDrag: 0.2,
+  maxSpin: 9,
+  // Level with the wallpaper's ball, so the fall starts where that one is.
+  start: { x: 5, h: 4.6, s: -10.25 },
+};
+
+/** Farthest the ball may move between collision checks. */
+export const MAX_MOVE = 0.25;
+export const MAX_PARTS = 32;
+
+export const FRICTION = 0.3;
+
+/** The speed the track pulls the ball towards. Each uplink raises it. */
+export const PACE = { first: 26, perSpeedUp: 6, most: 74 };
+/** How hard the ball is pulled to that speed, and the most it can be. */
+export const PULL = { rate: 1.5, most: 30 };
+/** Steering push, which grows with the pace, and how fast drifting fades. */
+export const STEER = { base: 20, perPace: 0.25, fade: 1.6 };
+/** Extra pull onto the track per unit of pace, so jumps stay short. */
+export const PRESS = 0.3;
+
+/** How far past the ball the course is always built. */
+export const BUILD_AHEAD = 450;
+/** A ball this far below the next stretch of track has fallen off. */
+export const FALL_DEPTH = 4;
+
+/** A shutter's gap swings this far each way, once per `seconds`. */
+export const SWEEP = { reach: 3.2, seconds: 4 };
+/** Packets run up the track at this speed, rising and sinking at the ends. */
+export const STREAM = { speed: 12, sink: 2 };

@@ -10,7 +10,6 @@ import {
   defaultIconSize,
   flowIconPositions,
   ICON_GAP,
-  layoutMissingIcons,
   relayoutIcons,
   resolveIconPosition,
   roundPoint,
@@ -30,6 +29,8 @@ import {
 } from "react";
 
 const STORAGE_KEY = "portfolio.desktop.files.v1";
+const PHONE = "(max-width: 767px)";
+const PORTRAIT = "(orientation: portrait)";
 
 type DragState = {
   id: AppId;
@@ -118,7 +119,8 @@ export function FileDesktop() {
   const frameRef = useRef<Point | null>(null);
   const suppressClickRef = useRef(false);
   const hydratedRef = useRef(false);
-  const visibleKeyRef = useRef("");
+  // Phone layouts are fixed, so they never replace the saved positions.
+  const phoneRef = useRef(false);
 
   const [positions, setPositions] = useState<Record<string, Point>>(initialPositions);
 
@@ -176,87 +178,50 @@ export function FileDesktop() {
   const commitPositions = useCallback((next: Record<string, Point>) => {
     positionsRef.current = next;
     setPositions(next);
-    if (hydratedRef.current) savePositions(next);
+    if (hydratedRef.current && !phoneRef.current) savePositions(next);
   }, []);
 
-  useLayoutEffect(() => {
+  /** Lays the icons out for the screen as it is now. */
+  const arrange = useCallback(() => {
     const ids = fileKey.split("|").filter(Boolean) as AppId[];
     const bounds = boundsOf();
-    const columns = window.matchMedia("(max-width: 767px)").matches
-      ? 3
-      : undefined;
-
-    if (!hydratedRef.current) {
-      const saved = loadPositions();
-      const defaults = flowIconPositions(
-        ids.length,
-        defaultIconSize,
-        bounds,
-        defaultIconPadding,
-        { columns },
-      );
-      const restored: Record<string, Point> = {
-        ...positionsRef.current,
-        ...saved,
-      };
-
-      ids.forEach((id, index) => {
-        if (saved?.[id]) return;
-        restored[id] = defaults[index] ?? restored[id];
-      });
-
-      commitPositions(relayoutIcons(ids, restored, sizesOf(ids), bounds));
-      hydratedRef.current = true;
-      visibleKeyRef.current = fileKey;
-      return;
-    }
-
-    const previous = new Set(
-      visibleKeyRef.current.split("|").filter(Boolean),
-    );
-    const appearing = ids.filter((id) => !previous.has(id));
-    visibleKeyRef.current = fileKey;
-    if (appearing.length === 0) return;
-
-    const next = layoutMissingIcons(
-      ids,
-      positionsRef.current,
-      defaultIconSize,
+    const phone = window.matchMedia(PHONE).matches;
+    // Three across keeps them above the ball, but only on an upright phone.
+    const columns =
+      phone && window.matchMedia(PORTRAIT).matches ? 3 : undefined;
+    const flow = flowIconPositions(
+      ids.length,
+      sizeOf(ids[0]),
       bounds,
       defaultIconPadding,
       { columns },
     );
+    const defaults = Object.fromEntries(
+      ids.map((id, index) => [id, roundPoint(flow[index])]),
+    );
 
-    for (const id of appearing) {
-      const origin = next[id] ?? {
-        x: defaultIconPadding.left,
-        y: defaultIconPadding.top,
-      };
-      const obstacles = ids
-        .filter((otherId) => otherId !== id && next[otherId])
-        .map((otherId) => ({
-          position: next[otherId],
-          size: sizeOf(otherId),
-        }));
-      next[id] =
-        resolveIconPosition(origin, sizeOf(id), obstacles, bounds) ??
-        clampPoint(origin, sizeOf(id), bounds);
+    const restore = !hydratedRef.current || phoneRef.current;
+    phoneRef.current = phone;
+    hydratedRef.current = true;
+    if (phone) {
+      commitPositions(defaults);
+      return;
     }
-
-    commitPositions(next);
+    const current = restore ? loadPositions() : positionsRef.current;
+    commitPositions(
+      relayoutIcons(ids, { ...defaults, ...current }, sizesOf(ids), bounds),
+    );
   }, [boundsOf, commitPositions, fileKey, sizeOf, sizesOf]);
 
-  useEffect(() => {
-    const onResize = () => {
-      const ids = fileKey.split("|").filter(Boolean) as AppId[];
-      commitPositions(
-        relayoutIcons(ids, positionsRef.current, sizesOf(ids), boundsOf()),
-      );
-    };
-
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [boundsOf, commitPositions, fileKey, sizesOf]);
+  // Observing also reports the starting size, so this covers the first layout,
+  // resizes, and changes to the set of icons.
+  useLayoutEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(arrange);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [arrange]);
 
   function paintFrame(id: AppId, next: Point) {
     frameRef.current = next;
@@ -272,7 +237,7 @@ export function FileDesktop() {
 
   function startDrag(id: AppId, event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
-    if (window.matchMedia("(max-width: 767px)").matches) return;
+    if (window.matchMedia(PHONE).matches) return;
 
     const origin = positionsRef.current[id];
     if (!origin) return;

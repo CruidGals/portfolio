@@ -20,6 +20,12 @@ npm run dev
 
 Finally, you can open up the local version of this website at [http://localhost:3000/](http://localhost:3000/).
 
+The game and wallpaper have tests, which need Node 24 or newer:
+
+``` bash
+npm test
+```
+
 ## Rationale
 
 I've always loved hacker-themed personal websites. They always gave that feeling that I was accessing something more than just plain HTML or Javascript; something technically deep. I really wanted to create a website like this, but never had the time to. But thanks to Cursor, I was able to do so.
